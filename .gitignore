@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.log
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+data/
+fonts/
+token.pickle
+client_secret.json
+.DS_Store
