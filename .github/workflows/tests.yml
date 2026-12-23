@@ -27,3 +27,35 @@ jobs:
 
       - name: Run test suite
         run: pytest -q
+
+  docker-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker compose -p ci-test build
+
+      - name: Start engine, wait for health, render demo payload
+        run: |
+          docker compose -p ci-test up -d
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:5000/health >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:5000/health
+          echo
+          RESP=$(curl -sS --max-time 1800 -X POST http://127.0.0.1:5000/create_video_shorts \
+            -H 'Content-Type: application/json' \
+            --data-binary @sample_assets/demo_payload.json)
+          echo "$RESP"
+          echo "$RESP" | grep -q '"success": *true'
+          NAME=$(echo "$RESP" | sed -E 's/.*"video_path": *"[^"]*\/([^"\/]+)".*/\1/')
+          ls -la "sample_assets/final/$NAME"
+          test -s "sample_assets/final/$NAME"
+          curl -fsS -o /tmp/demo_out.mp4 "http://127.0.0.1:5000/serve_video/$NAME"
+
+      - name: Tear down
+        if: always()
+        run: docker compose -p ci-test down -v --remove-orphans

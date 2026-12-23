@@ -45,6 +45,11 @@ pytest -q            # or: make test
   in environment variables.
 - Python 3.11–3.13 (CI runs 3.11). Python 3.14 is not yet supported (`kokoro-onnx` pins <3.14).
 
+## Full Docker smoke test
+
+CI runs the Docker demo automatically (`.github/workflows/tests.yml` → `docker-demo`).
+To run the same check by hand before a release, follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+
 ## Profile a render
 
 ```bash
