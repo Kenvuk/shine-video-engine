@@ -31,8 +31,8 @@ Three things made it worth open-sourcing:
 1. **No stock footage.** `background_engine.py` generates deterministic motion plates —
    17 styles, seeded per render — so every video is unique and there is nothing to license.
 2. **Small hardware.** One render at a time behind a lock, procedural plates rendered at a
-   reduced scale and cached. A 15-second 9:16 short is a few minutes on a laptop, faster
-   on a warm cache.
+   reduced scale and cached. Measured: a 15-second 9:16 short took 3 min 58 s on a test
+   laptop (40 s of that is baking the procedural plate, cached for reruns).
 3. **One JSON API.** n8n, cron or a bash loop can drive it. Poll `/render_status`, fetch
    the file at `/serve_video/<name>`.
 
