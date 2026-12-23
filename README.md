@@ -72,19 +72,19 @@ python k.py                                  # http://0.0.0.0:5000
 
 ```mermaid
 flowchart LR
-    C["Client / n8n / cron"] -->|"JSON over HTTP"| A["Flask API · k.py"]
+    C["Client or n8n or cron"] -->|"JSON over HTTP"| A["Flask API in k.py"]
     A --> V{"Route"}
-    V -->|"/generate_voice · /tts"| T["TTS pipeline<br/>(Kokoro · Fish Audio · Gemini)"]
-    V -->|"/create_video_shorts"| S["shorts_v8.py<br/>9:16 vertical"]
-    V -->|"/create_longform*"| L["Long-form composer<br/>16:9 images + voice"]
-    S --> B["background_engine.py<br/>procedural motion plates"]
-    S --> P["captions + effects<br/>shine/cinematic_engine"]
-    T --> F["FFmpeg render<br/>frames → H.264/AAC"]
+    V -->|"generate_voice or tts"| T["TTS pipeline: Kokoro, Fish Audio, Gemini"]
+    V -->|"create_video_shorts"| S["shorts_v8.py: 9:16 vertical"]
+    V -->|"create_longform"| L["Long-form composer: 16:9 images + voice"]
+    S --> B["background_engine.py: procedural motion plates"]
+    S --> P["Captions and effects: shine cinematic engine"]
+    T --> F["FFmpeg render: frames to H.264 + AAC"]
     B --> F
     P --> F
     L --> F
-    F --> O["data/final/*.mp4"]
-    A -.->|"job id / progress"| ST["/async_status · /render_status"]
+    F --> O["data final output mp4"]
+    A -.->|"job id and progress"| ST["async_status and render_status"]
 ```
 
 The render queue is a single lock — one render at a time per engine instance, so it
