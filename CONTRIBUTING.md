@@ -43,7 +43,7 @@ pytest -q            # or: make test
 - Tests must not call paid APIs, download models, or write outside `tmp_path` / `/tmp`.
 - `tests/test_hygiene.py` fails if a credential-looking string is committed — keep keys
   in environment variables.
-- Python 3.11–3.12 is the tested range (3.13+ needs `audioop-lts`).
+- Python 3.11–3.13 (CI runs 3.11). Python 3.14 is not yet supported (`kokoro-onnx` pins <3.14).
 
 ## Profile a render
 

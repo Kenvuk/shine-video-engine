@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-f5dc6e.svg"></a>
-  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%20to%203.13-3776AB.svg">
   <img alt="Docker" src="https://img.shields.io/badge/docker-compose%20up-2496ED.svg">
 </p>
 
@@ -60,7 +60,7 @@ curl -s -X POST http://127.0.0.1:5000/create_video_shorts \
   --data-binary @sample_assets/demo_payload.json
 ```
 
-Or run it bare-metal (Python 3.11–3.12 recommended; 3.13+ needs `audioop-lts`):
+Or run it bare-metal (Python 3.11–3.13; Docker pins 3.11. On 3.13+ `audioop-lts` is installed automatically; Python 3.14 is not yet supported because `kokoro-onnx` pins `<3.14`):
 
 ```bash
 pip install -r requirements.txt
