@@ -77,6 +77,9 @@ except ImportError as _ce_err:
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# Public base URL used to build asset links in API responses (e.g. https://videos.example.com).
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
+
 # Kokoro TTS (primary — 82MB ONNX, fast, high quality)
 KOKORO_AVAILABLE = False
 try:
@@ -510,7 +513,7 @@ _cmd_printer: Optional[CmdProgressPrinter] = None
 # ─────────────────────────────────────────────
 @dataclass
 class ShineConfig:
-    base_dir: str = "/app/shine_data"
+    base_dir: str = field(default_factory=lambda: os.environ.get("SHINE_DATA_DIR", "/app/shine_data"))
     music_dir: str = field(init=False)
     final_dir: str = field(init=False)
     fonts_dir: str = field(init=False)
@@ -667,12 +670,15 @@ class ShineConfig:
 
         for d in [self.music_dir, self.final_dir, self.fonts_dir,
                   self.backgrounds_dir, self.voice_dir]:
-            os.makedirs(d, exist_ok=True)
+            try:
+                os.makedirs(d, exist_ok=True)
+            except OSError as _e:
+                logger.warning(f"could not create {d}: {_e} (set SHINE_DATA_DIR to a writable path)")
 
 @dataclass
 class ApatheiaConfig:
     # ── Paths ──────────────────────────────────────────────────────────────────
-    base_dir: str = "/app/Appatheia_data"
+    base_dir: str = field(default_factory=lambda: os.environ.get("APATHEIA_DATA_DIR", "/app/Appatheia_data"))
     music_dir: str = field(init=False)
     final_dir: str = field(init=False)
     fonts_dir: str = field(init=False)
@@ -764,7 +770,10 @@ class ApatheiaConfig:
         self.voice_dir       = os.path.join(self.base_dir, "voice")
         for d in [self.music_dir, self.final_dir, self.fonts_dir,
                   self.backgrounds_dir, self.voice_dir]:
-            os.makedirs(d, exist_ok=True)
+            try:
+                os.makedirs(d, exist_ok=True)
+            except OSError as _e:
+                logger.warning(f"could not create {d}: {_e} (set APATHEIA_DATA_DIR to a writable path)")
 
 # ── Config cache — instantiated once per brand ────────────────────────────────
 _CONFIG_CACHE: Dict[str, Any] = {}
@@ -6110,7 +6119,7 @@ setInterval(poll,1000);poll();
 
 def _safe_filename(filename: str) -> str:
     """Strip path components to prevent directory traversal."""
-    return pathlib.Path(filename).name
+    return pathlib.Path(filename.replace("\\", "/")).name
 
 def _is_safe_url(url: str) -> bool:
     """Validate URL to prevent SSRF attacks."""
@@ -6348,7 +6357,7 @@ def create_video_route():
             ok, result = create_soulaware_video(body, cfg=cfg)
         if ok:
             # Add intro overlay for soulaware (already handled in create_soulaware_video)
-            video_url = f"https://example.com/serve_video/{os.path.basename(result)}" if result else None
+            video_url = f"{PUBLIC_BASE_URL}/serve_video/{os.path.basename(result)}" if result else None
             return jsonify({"success": True, "video_path": result, "video_url": video_url, "brand": brand})
         else:
             return jsonify({"success": False, "error": result, "brand": brand}), 500
@@ -6483,12 +6492,12 @@ def create_video_shorts_route():
             except Exception as exc:
                 logger.warning(f"shorts: thumbnail error ({exc})")
 
-            video_url = "https://example.com/serve_video/%s" % os.path.basename(result)
+            video_url = f"{PUBLIC_BASE_URL}/serve_video/%s" % os.path.basename(result)
             cover_url = None
             try:
                 _cj = (thumb or {}).get("cover_jpg") or (thumb or {}).get("jpg")
                 if _cj and os.path.exists(_cj):
-                    cover_url = "https://example.com/serve_video/%s" % os.path.basename(_cj)
+                    cover_url = f"{PUBLIC_BASE_URL}/serve_video/%s" % os.path.basename(_cj)
             except Exception:
                 cover_url = None
             return jsonify({"success": True, "video_path": result, "video_url": video_url,
@@ -6723,7 +6732,7 @@ def create_longform_video():
 
             # Generate public URL
             filename = os.path.basename(output_path)
-            public_url = f"https://example.com/serve_video/{filename}"
+            public_url = f"{PUBLIC_BASE_URL}/serve_video/{filename}"
             logger.info(f"[Longform] Done: {output_path}")
 
             return jsonify({
@@ -6760,11 +6769,11 @@ def tts_endpoint():
         if not success:
             return jsonify({"status": "error", "message": msg}), 500
         
-        public_url = f"https://example.com/serve_video/{os.path.basename(voice_path)}"
+        public_url = f"{PUBLIC_BASE_URL}/serve_video/{os.path.basename(voice_path)}"
         # Copy to final dir for serving
         dest = os.path.join(cfg.final_dir, os.path.basename(voice_path))
         shutil.copy(voice_path, dest)
-        public_url = f"https://example.com/serve_video/{os.path.basename(voice_path)}"
+        public_url = f"{PUBLIC_BASE_URL}/serve_video/{os.path.basename(voice_path)}"
         
         return jsonify({"status": "ok", "audio_url": public_url, "audio_path": dest})
     except Exception as e:
@@ -6921,7 +6930,7 @@ def create_longform_premium_v2():
         fsize = round(os.path.getsize(output_path) / (1024 * 1024), 1)
         return jsonify({
             "status": "success",
-            "video_url": f"https://example.com/serve_video/{os.path.basename(output_path)}",
+            "video_url": f"{PUBLIC_BASE_URL}/serve_video/{os.path.basename(output_path)}",
             "video_path": output_path,
             "duration_seconds": round(total_dur, 1),
             "file_size_mb": fsize
@@ -6957,7 +6966,7 @@ def _sf_run_async(job_id, body):
             fsize = round(os.path.getsize(result) / (1024*1024), 1) if os.path.exists(result) else 0
             snap = render_progress.snapshot()
             _sf_update_job(job_id, status="completed", progress=100, step="Done",
-                          video_url="https://example.com/serve_video/" + os.path.basename(result),
+                          video_url=PUBLIC_BASE_URL + "/serve_video/" + os.path.basename(result),
                           video_path=result, file_size_mb=fsize,
                           total_time=round(snap.get("elapsed_seconds", 0), 1))
         else:
@@ -6998,7 +7007,10 @@ def stop_render():
 def api_status():
     import shutil
     snap = render_progress.snapshot()
-    total, used, free = shutil.disk_usage("/app/shine_data")
+    _disk_root = get_config("shine").base_dir
+    if not os.path.isdir(_disk_root):
+        _disk_root = "/"
+    total, used, free = shutil.disk_usage(_disk_root)
     try:
         import psutil
         mem = psutil.virtual_memory()
@@ -7015,7 +7027,7 @@ def api_status():
 
 @app.route("/api/recent_renders", methods=["GET"])
 def api_recent_renders():
-    final_dir = "/app/shine_data/final"
+    final_dir = get_config("shine").final_dir
     files = []
     if os.path.exists(final_dir):
         for f in sorted(os.listdir(final_dir), key=lambda x: os.path.getmtime(os.path.join(final_dir, x)), reverse=True)[:20]:
@@ -7025,7 +7037,7 @@ def api_recent_renders():
                     "filename": f,
                     "size_mb": round(os.path.getsize(fp) / (1024*1024), 1),
                     "modified": datetime.fromtimestamp(os.path.getmtime(fp)).isoformat(),
-                    "url": "https://example.com/serve_video/" + f,
+                    "url": PUBLIC_BASE_URL + "/serve_video/" + f,
                     "is_reel": f.startswith("reel_"),
                     "is_longform": "longform" in f or "long" in f
                 })

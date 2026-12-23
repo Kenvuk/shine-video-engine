@@ -385,9 +385,10 @@ def render_shorts(voice_wav, words, cfg, out_path, pack_name="cinematic",
     if not seed:
         seed = (int(time.time() * 1000) ^ (os.getpid() << 8)) & 0x7FFFFFFF
         log("shorts: generative seed=%d (fresh per render)" % seed)
-    fonts = getattr(cfg, "fonts_dir", "/app/shine_data/fonts")
-    clips_dir = clips_dir or getattr(cfg, "clips_dir", None) or "/app/shine_data/clips/raw"
-    music_dir = getattr(cfg, "music_dir", "/app/shine_data/music")
+    _base = getattr(cfg, "base_dir", "/app/shine_data")
+    fonts = getattr(cfg, "fonts_dir", None) or os.path.join(_base, "fonts")
+    clips_dir = clips_dir or getattr(cfg, "clips_dir", None) or os.path.join(_base, "clips", "raw")
+    music_dir = getattr(cfg, "music_dir", None) or os.path.join(_base, "music")
 
     audio_dur = _audio_duration(voice_wav)
     shift = POSTER_FRAMES / float(FPS)          # poster card in front of the intro
@@ -417,7 +418,7 @@ def render_shorts(voice_wav, words, cfg, out_path, pack_name="cinematic",
     cap_font = ImageFont.truetype(os.path.join(fonts, "Mileast.otf"), 58)
     cues = _cues(words, voice_start) if words else []
 
-    pool = sorted(f for f in os.listdir(clips_dir) if f.lower().endswith((".mp4", ".mov", ".webm")))
+    pool = sorted(f for f in os.listdir(clips_dir) if f.lower().endswith((".mp4", ".mov", ".webm"))) if os.path.isdir(clips_dir) else []
     bg_mode = str(background_mode or "auto").strip().lower()
     if bg_mode not in ("auto", "procedural", "clips", "legacy", "images"):
         log("shorts: unknown background_mode=%r; using auto" % background_mode)

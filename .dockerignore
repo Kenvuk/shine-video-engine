@@ -1,0 +1,10 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+docs
+sample_assets/final
+sample_assets/cache
+sample_assets/demo_payload.json
+tests

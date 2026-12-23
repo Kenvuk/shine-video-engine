@@ -1,0 +1,23 @@
+services:
+  engine:
+    build: .
+    image: shine-video-engine:local
+    container_name: shine-video-engine
+    ports:
+      - "5000:5000"
+    environment:
+      SHINE_DATA_DIR: /app/shine_data
+      APATHEIA_DATA_DIR: /app/shine_data
+      # PUBLIC_BASE_URL: https://videos.example.com   # optional: absolute URLs in API responses
+      # FISH_API_KEY: ...                            # optional: Fish Audio TTS
+      # GEMINI_API_KEY: ...                          # optional: Gemini TTS fallback
+    volumes:
+      # the bundled sample kit (backgrounds, music, fonts, demo voice)
+      - ./sample_assets:/app/shine_data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s

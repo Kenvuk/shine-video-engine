@@ -1,122 +1,278 @@
-# SHINE Video Engine
+<p align="center">
+  <img src="docs/cover.png" alt="SHINE Video Engine — turn JSON into finished videos, self-hosted" width="100%">
+</p>
 
-A self-hosted, HTTP-driven video production engine in Python (Flask).
-It turns text + images/clips + audio into finished short-form and long-form
-videos: TTS voice-over, captions, motion backgrounds, effects, FFmpeg
-rendering, and async job status — all over a small JSON API.
+<h1 align="center">SHINE Video Engine</h1>
 
-Built to run on a modest ARM64 VPS (Oracle Ampere A1, 2 vCPU) behind a
-reverse proxy or Cloudflare Tunnel, and to be driven by an automation tool
-such as n8n.
+<p align="center">
+  <strong>Turn JSON into finished videos.</strong><br>
+  Self-hosted · FFmpeg-powered · runs on a 2-vCPU VPS or a Raspberry Pi.<br>
+  Voice-over, word-timed captions, procedural motion backgrounds, effects, 9:16 shorts and 16:9 long-form — behind one HTTP API.
+</p>
 
-## What's inside
+<p align="center">
+  <a href="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-f5dc6e.svg"></a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
+  <img alt="Docker" src="https://img.shields.io/badge/docker-compose%20up-2496ED.svg">
+</p>
 
-| File | Role |
-|------|------|
-| `k.py` | The engine: Flask API, brand configs, TTS pipeline, caption/effect pipeline, video composition, render queue & status |
-| `background_engine.py` | Procedural motion backgrounds (gradients, particles, bokeh, grids, etc.) |
-| `shorts_v8.py` | Short-form (9:16) renderer used by `/create_video_shorts` |
+---
 
-## Requirements
+## 🎬 See it produce a video
 
-- Python 3.11+
-- `ffmpeg` (and `ffprobe`) on `PATH`
-- System fonts (the Docker image installs Liberation + Noto CJK)
-- Optional TTS engines/models you choose to enable (Kokoro ONNX, Fish Audio API, Gemini TTS)
+<p align="center">
+  <img src="docs/demo.gif" alt="Demo: a 15-second vertical video rendered by the engine from a JSON payload" width="300">
+</p>
+
+<p align="center">
+  <a href="docs/demo.mp4"><strong>▶ Watch the 15s demo with audio (mp4)</strong></a>
+</p>
+
+That clip was rendered by the engine from the bundled sample kit in
+`sample_assets/` — a JSON payload with three sentences of script, a demo voice
+file, and the procedural background engine. No stock footage, no paid APIs.
+
+## ⚡ One-command quick start (Docker)
+
+```bash
+git clone https://github.com/Kenvuk/shine-video-engine.git
+cd shine-video-engine
+make demo
+```
+
+What `make demo` does: builds the image → starts the engine (`docker compose up`) →
+waits for `/health` → `POST /create_video_shorts` with the bundled demo payload →
+prints where the finished MP4 landed in `sample_assets/final/` → stops the container.
+
+- Takes a few minutes on a laptop (the first run bakes the procedural background plate;
+  reruns reuse it — pass `KEEP=1 ./scripts/demo.sh` to keep the container up).
+- No API keys needed: the demo voice is pre-rendered and shipped in `sample_assets/voice/`.
+- Output: `1080×1920`, `30 fps`, H.264 + AAC, ~15 s.
+
+Prefer Docker Compose directly?
+
+```bash
+docker compose up -d --build
+curl -s -X POST http://127.0.0.1:5000/create_video_shorts \
+  -H 'Content-Type: application/json' \
+  --data-binary @sample_assets/demo_payload.json
+```
+
+Or run it bare-metal (Python 3.11–3.12 recommended; 3.13+ needs `audioop-lts`):
 
 ```bash
 pip install -r requirements.txt
+export SHINE_DATA_DIR="$PWD/sample_assets"   # writable data dir (default: /app/shine_data)
+python k.py                                  # http://0.0.0.0:5000
 ```
 
-## Quick start
+## 🧭 Architecture
+
+```mermaid
+flowchart LR
+    C["Client / n8n / cron"] -->|"JSON over HTTP"| A["Flask API · k.py"]
+    A --> V{"Route"}
+    V -->|"/generate_voice · /tts"| T["TTS pipeline<br/>(Kokoro · Fish Audio · Gemini)"]
+    V -->|"/create_video_shorts"| S["shorts_v8.py<br/>9:16 vertical"]
+    V -->|"/create_longform*"| L["Long-form composer<br/>16:9 images + voice"]
+    S --> B["background_engine.py<br/>procedural motion plates"]
+    S --> P["captions + effects<br/>shine/cinematic_engine"]
+    T --> F["FFmpeg render<br/>frames → H.264/AAC"]
+    B --> F
+    P --> F
+    L --> F
+    F --> O["data/final/*.mp4"]
+    A -.->|"job id / progress"| ST["/async_status · /render_status"]
+```
+
+The render queue is a single lock — one render at a time per engine instance, so it
+stays memory-bounded on small machines. `/render_status` reports live percent + ETA.
+
+## 🧪 API playground
+
+Base URL: `http://localhost:5000`. All bodies are JSON.
+
+<details open>
+<summary><strong>1. Generate a voice-over (TTS)</strong></summary>
 
 ```bash
-# 1. Create the data directories the engine expects (absolute paths, see note)
-sudo mkdir -p /app/shine_data/{backgrounds,voice,final,music,fonts}
-sudo mkdir -p /app/Appatheia_data/{backgrounds,voice,final,music,fonts}
-
-# 2. Drop your own assets in
-#    /app/shine_data/backgrounds/  images used for backgrounds
-#    /app/shine_data/music/        background music
-#    /app/shine_data/fonts/        brand fonts
-
-# 3. Configure (see Environment)
-export GEMINI_API_KEY=...      # only if you use Gemini TTS
-export FISH_API_KEY=...        # only if you use Fish Audio TTS
-
-# 4. Run
-python k.py
-# -> listening on 0.0.0.0:5000 (waitress when installed, else Flask dev server)
+curl -s -X POST http://localhost:5000/generate_voice \
+  -H 'Content-Type: application/json' \
+  -d '{"brand":"shine","text":"Hello from the engine."}'
 ```
 
-Or with Docker:
+Requires a configured TTS engine (`FISH_API_KEY` or `GEMINI_API_KEY`, or local Kokoro
+model files). Returns `{"success": true, "audio_path": "..."}`.
+</details>
+
+<details open>
+<summary><strong>2. Create a 9:16 short with captions &amp; motion background</strong></summary>
 
 ```bash
-docker build -t shine-video-engine .
-docker run -p 5000:5000 -v "$PWD/data:/app/shine_data" \
-  -e FISH_API_KEY=... -e GEMINI_API_KEY=... \
-  shine-video-engine
+curl -s -X POST http://localhost:5000/create_video_shorts \
+  -H 'Content-Type: application/json' \
+  -d @sample_assets/demo_payload.json
 ```
 
-## Environment variables
+Payload (all fields):
 
-| Variable | Purpose |
-|----------|---------|
-| `FISH_API_KEY` | Fish Audio API key for voice synthesis (optional) |
-| `FISH_VOICE_ID` | Fish Audio voice model id (has a default) |
-| `GEMINI_API_KEY` | API key for Gemini TTS fallback (optional) |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | Service-account JSON for Google Drive upload (optional) |
-| `GOOGLE_DRIVE_FOLDER_ID` | Drive folder for rendered output (optional) |
+```json
+{
+  "brand": "shine",
+  "script": "Your script becomes a finished video. One JSON request.",
+  "voice_path": "/app/shine_data/voice/demo_voice.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "liquid_gradients",
+  "seed": 42,
+  "seconds": 15
+}
+```
 
-No credentials are stored in the code. Optional integrations are lazy-loaded:
-missing keys simply disable that path.
+- `voice_path` — optional. If omitted (or missing) the engine runs TTS on `script`.
+- `background_mode` — `procedural` (generated), `clips` (stock clips in `clips/raw`), or `auto`.
+- `procedural_style` — one of `liquid_gradients`, `floating_particles`, `volumetric_fog`,
+  `glowing_orbs`, `energy_fields`, `digital_grids`, `neon_marbling`, `generative`, …
+- Returns `{"success": true, "video_path": "...", "video_url": "/serve_video/...", "words": N}`.
+</details>
 
-## API overview
+<details>
+<summary><strong>3. Render a long-form 16:9 video from a script + image list</strong></summary>
+
+```bash
+curl -s -X POST http://localhost:5000/create_longform \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "brand": "shine",
+    "title": "My Long-form",
+    "script_text": "Full narration script here…",
+    "image_urls": ["https://example.com/a.jpg", "https://example.com/b.jpg"]
+  }'
+```
+
+Uses Gemini TTS (`GEMINI_API_KEY` required) and FFmpeg crossfades between images.
+Returns `{"status": "ok", "video_path": "...", "duration": N}`.
+</details>
+
+<details>
+<summary><strong>4. Check progress / fetch the output</strong></summary>
+
+```bash
+curl -s http://localhost:5000/render_status
+curl -s http://localhost:5000/async_status            # list recent jobs
+curl -s http://localhost:5000/async_status/<job_id>
+curl -o out.mp4 http://localhost:5000/serve_video/<filename>
+```
+</details>
+
+## 🍳 Recipes
+
+| I want to… | How |
+|---|---|
+| **Automate a YouTube Shorts pipeline with n8n** | HTTP Request node → `POST /create_video_shorts` (JSON body above); use the returned `video_path`, then upload with the YouTube node. |
+| **Batch-generate clips from a CSV** | Loop rows in n8n / a bash script, call `/create_video_shorts` per row with `"script"` and a unique `"seed"`. Renders are queued behind the lock. |
+| **Add captions to existing footage** | Put your `.mp4` clips in `<data_dir>/clips/raw/`, send `"background_mode":"clips"`; `shorts_v8` cuts them into the vertical canvas with word-timed captions. |
+| **Generate backgrounds only** | `BackgroundEngine(...).render_mp4("text", 10, "bg.mp4")` from `background_engine.py` — 17 styles, deterministic per seed. |
+| **Get a public URL via Cloudflare Tunnel** | Install `cloudflared`, point a tunnel at `http://localhost:5000`, export `PUBLIC_BASE_URL=https://videos.example.com`. |
+
+## 🧯 Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `make demo` never reports healthy | Port 5000 is taken — change the host port in `docker-compose.yml`, then check `docker compose logs engine`. |
+| `render failed: TTS failed` | No voice available. Pass `voice_path` to an audio file, or set `FISH_API_KEY` / `GEMINI_API_KEY`. |
+| `shorts: procedural plate failed` | `ffmpeg` missing, or data dir not writable. Docker installs ffmpeg; bare-metal needs it on `PATH`. |
+| `PermissionError: '/app/shine_data'` | Bare-metal run without `/app`. Export `SHINE_DATA_DIR=$PWD/sample_assets` (and `APATHEIA_DATA_DIR`). |
+| `ModuleNotFoundError: audioop` (Python 3.13+) | `pydub` needs the backport: `pip install audioop-lts`. Docker pins Python 3.11. |
+| Second request returns 429 | Renders are serialized. Poll `/render_status`; if a render died, `POST /api/clear_render_lock`. |
+| Captions render as `.notdef` boxes | `sample_assets/fonts/` wasn't mounted. Keep the volume `./sample_assets:/app/shine_data`. |
+| `serve_video` returns 404 | The filename is looked up in the brand's `final/` dir — use the exact basename from `video_path`. |
+
+## ⚙️ Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SHINE_DATA_DIR` | `/app/shine_data` | Writable data dir for the `shine` brand (backgrounds, music, fonts, voice, final, clips, cache) |
+| `APATHEIA_DATA_DIR` | `/app/Appatheia_data` | Same, for the `apatheia` brand |
+| `PUBLIC_BASE_URL` | *(empty)* | Prefix for `video_url` links in responses, e.g. `https://videos.example.com` |
+| `FISH_API_KEY` | — | Fish Audio TTS |
+| `FISH_VOICE_ID` | built-in | Fish Audio voice model id |
+| `GEMINI_API_KEY` | — | Gemini TTS fallback (also used by `/create_longform`) |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` / `GOOGLE_DRIVE_FOLDER_ID` | — | Optional Google Drive upload |
+| `SHINE_PROC_SCALE` | `0.4` | Procedural plate render scale (lower = faster, softer) |
+
+No credentials live in the source — everything optional is lazy-loaded and absent keys
+simply disable that path. The test suite enforces this (`tests/test_hygiene.py`).
+
+## 🎨 What's inside
+
+| Path | Role |
+|------|------|
+| `k.py` | The engine: Flask API, brand configs, TTS pipeline, captions, effects, composition, render queue & status |
+| `background_engine.py` | Procedural motion backgrounds (17 styles, deterministic per seed) |
+| `shorts_v8.py` | Short-form 9:16 renderer |
+| `shine/cinematic_engine/` | Effects library, clip composition, CRT/scanline screen shader |
+| `sample_assets/` | Starter kit: 3 backgrounds, 1 ambient track, 4 fonts, demo voice, demo payload |
+| `scripts/` | `demo.sh` (one-command demo), `make_sample_assets.py` (regenerate the starter kit) |
+| `tests/` | Pytest suite — API contract, validation, config, background engine, hygiene |
+
+## 🧪 Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest        # or: make test
+```
+
+- **API contract** — `/health`, `/ping`, status aliases, dashboards, async jobs, `stop_render`
+- **Validation** — blank TTS text, missing bodies, SSRF-blocked URLs, path traversal
+- **Config & helpers** — brand defaults, env overrides, caching, safe filename/URL
+- **Background engine** — plans, forced-style validation, deterministic frames, PNG output
+- **Hygiene** — no hardcoded credentials anywhere in the source
+
+CI runs it on every push (`.github/workflows/tests.yml`).
+
+## 📡 API overview
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/health` | Service status, available TTS engines, active features |
+| `GET` | `/health` | Status, available TTS engines, features |
 | `GET` | `/ping` | Liveness probe |
-| `POST` | `/generate_voice` | Text -> TTS audio file (`{"text": "...", "brand": "..."}`) |
+| `POST` | `/generate_voice` | Text → TTS audio |
 | `POST` | `/tts` | Alternate TTS entry point |
-| `POST` | `/create_video` (alias `/create_video_ultra_premium`) | Full render: JSON body selects text, images, brand, style; starts the job and returns an id |
-| `POST` | `/create_video_shorts` | Short-form vertical render (uses `shorts_v8.py`) |
-| `POST` | `/create_longform` | Long-form render |
-| `POST` | `/create_longform_premium_v2` | Long-form render with the extended pipeline |
-| `GET` | `/render_status`, `/status`, `/video_status` | Current render state / progress |
-| `GET` | `/async_status/<job_id>` | Async job result |
+| `POST` | `/create_video` (alias `/create_video_ultra_premium`) | Full branded render (JSON selects text/images/style) |
+| `POST` | `/create_video_shorts` | 9:16 short with captions + motion background |
+| `POST` | `/create_longform` | 16:9 long-form from script + image URLs |
+| `POST` | `/create_longform_premium_v2` | Long-form with the extended pipeline |
+| `GET` | `/render_status`, `/status`, `/video_status` | Live render progress |
+| `GET` | `/async_status/<job_id>`, `/async_status` | Job result / recent jobs |
 | `POST` | `/stop_render` | Abort the running render |
 | `POST` | `/render_overlay` | Render with an overlay layer |
-| `POST` | `/save_image_from_url` | Download & store an image asset |
-| `POST` | `/upload_video` | Register an uploaded video file |
-| `GET` | `/get_random_images` | Pick N random images from the data dir |
-| `GET` | `/serve_video/<filename>` | Serve a rendered file from the output dir |
-| `GET` | `/public_video/<filename>` | Serve a public rendered file |
-| `GET` | `/api/status`, `/api/recent_renders`, `/api/logs` | Introspection endpoints |
+| `POST` | `/save_image_from_url` | Download & store an image asset (SSRF-filtered) |
+| `POST` | `/upload_video` | Register an uploaded video |
+| `GET` | `/get_random_images` | Random images from the data dir |
+| `GET` | `/serve_video/<filename>` | Serve a rendered file |
+| `GET` | `/public_video/<filename>` | Serve a public file |
+| `GET` | `/status_dashboard?brand=shine\|apatheia` | Built-in HTML progress dashboard |
+| `GET` | `/api/status`, `/api/recent_renders`, `/api/logs` | Introspection |
 | `POST` | `/api/clear_render_lock` | Clear a stuck render lock |
 
-Example:
+## 🧩 Customization
 
-```bash
-curl -X POST http://localhost:5000/generate_voice \
-  -H 'Content-Type: application/json' \
-  -d '{"text":"Hello from the engine","brand":"shine"}'
-```
+- **Brand presets**: edit the `ShineConfig` / `ApatheiaConfig` dataclasses in `k.py`
+  (resolution, fonts, palette, caption styling).
+- **Data layout**: `<data>/backgrounds`, `<data>/music`, `<data>/fonts`, `<data>/voice`,
+  `<data>/final`, `<data>/clips/raw`, `<data>/cache`.
+- **Fonts**: the sample kit bundles Montez (logo), Mileast + Caveat (captions), Fraunces
+  (editorial serif). Fonts are third-party — check each upstream license before
+  redistributing.
+- **Assets**: everything in `sample_assets/` is procedurally generated by
+  `scripts/make_sample_assets.py` — replace it with your own.
 
-Renders are serialized behind a lock (`RENDER_TIMEOUT` guards long encodes), so
-run a single instance per data directory.
+## 🤝 Contributing
 
-## Brands and assets
-
-The engine ships with per-brand configs (`shine`, `apatheia`, `soulaware`) that
-select base directories, resolutions, fonts and caption styling. The base
-directories are absolute container paths (`/app/shine_data`,
-`/app/Appatheia_data`, plus `/app/output/...` for long-form output). To run your
-own brand, edit the config dataclasses (around lines 500-780 of `k.py`) and
-supply your own images/music/fonts. If you run outside Docker, either create
-those directories or change the `base_dir` values.
-
-No media assets are included in this repository — bring your own.
+PRs and issues welcome — see [CONTRIBUTING.md](CONTRIBUTING.md), the issue templates,
+and [ROADMAP.md](ROADMAP.md). Good first issues: more background styles, ARM Docker
+images, API client SDKs, docs examples.
 
 ## License
 

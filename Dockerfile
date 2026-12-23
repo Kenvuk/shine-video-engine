@@ -20,6 +20,7 @@ RUN pip install --upgrade pip setuptools wheel \
     && pip install --no-cache-dir -r requirements.txt
 
 COPY k.py background_engine.py shorts_v8.py ./
+COPY shine/ ./shine/
 
 RUN mkdir -p /app/shine_data/{backgrounds,voice,final,music,fonts} \
     /app/Appatheia_data/{backgrounds,voice,final,music,fonts} \

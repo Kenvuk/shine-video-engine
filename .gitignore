@@ -13,3 +13,8 @@ fonts/
 token.pickle
 client_secret.json
 .DS_Store
+
+sample_assets/final/
+sample_assets/cache/
+sample_assets/clips/
+.pytest_cache/

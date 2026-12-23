@@ -1,0 +1,54 @@
+name: Bug report
+description: Something broke or rendered wrong
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please redact API keys and personal URLs before pasting logs.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS/arch, Python or Docker version, how you run the engine (docker compose / bare metal)
+      placeholder: "Ubuntu 24.04 arm64, Docker 27, compose up"
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: API endpoint used
+      placeholder: "POST /create_video_shorts"
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: JSON payload / command
+      description: The exact request body or curl command (redact secrets)
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual output
+      description: What you expected, what happened (error message, response JSON, frame/video issue)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Output of `docker compose logs engine` or the terminal around the request
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots / sample frames
+      description: Drag in an image or frame if the issue is visual
+    validations:
+      required: false
