@@ -45,8 +45,9 @@ What `make demo` does: builds the image → starts the engine (`docker compose u
 waits for `/health` → `POST /create_video_shorts` with the bundled demo payload →
 prints where the finished MP4 landed in `sample_assets/final/` → stops the container.
 
-- Takes a few minutes on a laptop (the first run bakes the procedural background plate;
-  reruns reuse it — pass `KEEP=1 ./scripts/demo.sh` to keep the container up).
+- Measured on the test laptop (x86_64, Python 3.14, ffmpeg 7.1): **3 min 58 s** for the
+  15 s clip — 40 s of that is baking the procedural background plate, which is cached
+  and reused on reruns. Docker image build time is extra (first build only).
 - No API keys needed: the demo voice is pre-rendered and shipped in `sample_assets/voice/`.
 - Output: `1080×1920`, `30 fps`, H.264 + AAC, ~15 s.
 

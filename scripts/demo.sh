@@ -10,6 +10,14 @@ cd "$(dirname "$0")/.."
 PORT="${PORT:-5000}"
 BASE="http://127.0.0.1:${PORT}"
 
+cleanup() {
+  if [ "${KEEP:-0}" != "1" ]; then
+    echo "==> stopping container (KEEP=1 to keep it running)"
+    docker compose down >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+
 echo "==> starting engine (docker compose up -d --build)"
 docker compose up -d --build
 
@@ -38,9 +46,4 @@ if echo "$RESP" | grep -q '"success": *true'; then
 else
   echo "render failed — see: docker compose logs -f engine" >&2
   exit 1
-fi
-
-if [ "${KEEP:-0}" != "1" ]; then
-  echo "==> stopping container (KEEP=1 to keep it running)"
-  docker compose down
 fi
