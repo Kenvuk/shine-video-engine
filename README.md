@@ -1,39 +1,61 @@
-<p align="center">
-  <img src="docs/cover.png" alt="SHINE Video Engine — turn JSON into finished videos, self-hosted" width="100%">
-</p>
-
 <h1 align="center">SHINE Video Engine</h1>
 
 <p align="center">
-  <strong>Turn JSON into finished videos.</strong><br>
-  Self-hosted · FFmpeg-powered · runs on a 2-vCPU VPS or a Raspberry Pi.<br>
-  Voice-over, word-timed captions, procedural motion backgrounds, effects, 9:16 shorts and 16:9 long-form — behind one HTTP API.
+  <strong>Send JSON, get a finished video.</strong> A self-hosted HTTP engine that turns a script into a
+  ready-to-post 9:16 clip — TTS voice-over, word-timed captions, motion backgrounds, FFmpeg encode.
+  Built for creators and automators who'd rather run a 2-vCPU box / Raspberry Pi than pay per-minute video APIs.
 </p>
 
 <p align="center">
   <a href="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-f5dc6e.svg"></a>
+  <a href="https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.0"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-f5dc6e.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%20to%203.13-3776AB.svg">
-  <img alt="Docker" src="https://img.shields.io/badge/docker-compose%20up-2496ED.svg">
+  <img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-multi--arch%20image-2496ED.svg">
 </p>
 
----
-
-## 🎬 See it produce a video
+## 🎬 Watch JSON become a video
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Demo: a 15-second vertical video rendered by the engine from a JSON payload" width="300">
+  <img src="docs/demo.gif" alt="Demo: a 15-second vertical video rendered by the engine from a JSON payload" width="320">
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><strong>▶ Watch the 15s demo with audio (mp4)</strong></a>
+  <a href="docs/demo.mp4"><strong>▶ 15 s demo with audio (mp4)</strong></a> · rendered by this engine from the bundled kit — no stock footage, no paid APIs
 </p>
 
-That clip was rendered by the engine from the bundled sample kit in
-`sample_assets/` — a JSON payload with three sentences of script, a demo voice
-file, and the procedural background engine. No stock footage, no paid APIs.
+## Quick facts
 
-## ⚡ One-command quick start (Docker)
+| | |
+|---|---|
+| **License** | MIT |
+| **Python** | 3.11–3.13 (Docker image pins 3.11) |
+| **Image** | 676 MB, multi-arch `linux/amd64` + `linux/arm64` on GHCR |
+| **First build from source** | 269 s (2-vCPU ARM64) — or skip it: `make demo` pulls the prebuilt image |
+| **Demo render** | 287 s for a 15 s 1080×1920 clip on 2-vCPU ARM64 (laptop: 238 s) |
+| **Renderer** | FFmpeg + MoviePy; H.264 + AAC; 30 fps |
+| **Bundled kit** | 7 backgrounds, 3 music loops, 3 sample clips + frames, 4 fonts, demo voice, 2 payloads |
+
+## Why SHINE
+
+- **Self-hosted** — one Flask process + FFmpeg, no SaaS, no per-render bill.
+- **Runs on a Raspberry Pi / 2-vCPU ARM64 VPS** — multi-arch image, single render lock, memory-bounded.
+- **JSON in → finished 9:16 MP4 out** — voice-over, word-timed captions, procedural motion backgrounds, effects.
+- **No per-render API cost** — 17 procedural background styles seeded per render, bundled CC0 sample kit.
+
+## How it compares
+
+| | **SHINE** | Paid video APIs | Generic OSS tooling (Remotion, FFmpeg scripts) |
+|---|---|---|---|
+| Cost | Free (MIT) + your server | Per render / per minute | Free, you build the pipeline |
+| Runs on | Your 2-vCPU VPS / Raspberry Pi | Vendor cloud | Anywhere |
+| Input → output | One JSON → finished captioned MP4 | SDK/JSON → video | Code per project |
+| Built-in assets | Procedural backgrounds + bundled CC0 kit | Vendor templates | Bring your own |
+| Automation | HTTP API + async status (n8n-ready) | HTTP API + webhooks | You build it |
+
+Full table and honest trade-offs: [docs/COMPARISON.md](docs/COMPARISON.md).
+
+## ⚡ One-command quick start
 
 ```bash
 git clone https://github.com/Kenvuk/shine-video-engine.git
@@ -41,28 +63,28 @@ cd shine-video-engine
 make demo
 ```
 
-What `make demo` does: builds the image → starts the engine (`docker compose up`) →
-waits for `/health` → `POST /create_video_shorts` with the bundled demo payload →
-prints where the finished MP4 landed in `sample_assets/final/` → stops the container.
+What `make demo` does: pulls the prebuilt multi-arch image (`docker compose pull`) → starts the
+engine → waits for `/health` → `POST /create_video_shorts` with the bundled payload → prints
+where the MP4 landed in `sample_assets/final/` → stops the container.
 
-- Measured end-to-end: **5 min 37 s** on a 2-vCPU ARM64 VPS (`aarch64`) — including
-  container start, health check and serving; the render itself took 287 s (61 s of that
-  is baking the procedural background plate, cached for reruns). On an x86_64 laptop the
-  render took 3 min 58 s. First `docker compose build` took 269 s (676 MB image).
-- On a machine where port 5000 is taken, run with another host port: `PORT=5050 make demo`.
-- No API keys needed: the demo voice is pre-rendered and shipped in `sample_assets/voice/`.
-- Output: `1080×1920`, `30 fps`, H.264 + AAC, ~15 s.
+- No API keys needed — the demo voice and assets ship in `sample_assets/`.
+- Port 5000 taken? `PORT=5050 make demo`.
+- Render the video-clips payload instead: `make demo-clips` (uses `sample_assets/clips/raw/`).
+- Want to build from source? `make demo-build` (first build 269 s on 2-vCPU ARM64, 676 MB image).
+- Measured end-to-end: **PULL_TIMING_PLACEHOLDER** with the prebuilt image on a 2-vCPU ARM64 VPS;
+  **5 min 37 s** when building from source. The render itself is 287 s (61 s of it bakes the
+  procedural background plate, cached on reruns) — the prebuilt image saves the build, not the render.
 
 Prefer Docker Compose directly?
 
 ```bash
-docker compose up -d --build
+docker compose pull && docker compose up -d
 curl -s -X POST http://127.0.0.1:5000/create_video_shorts \
   -H 'Content-Type: application/json' \
   --data-binary @sample_assets/demo_payload.json
 ```
 
-Or run it bare-metal (Python 3.11–3.13; Docker pins 3.11. On 3.13+ `audioop-lts` is installed automatically; Python 3.14 is not yet supported because `kokoro-onnx` pins `<3.14`):
+Or run it bare-metal (Python 3.11–3.13; on 3.13+ `audioop-lts` installs automatically; Python 3.14 is not yet supported because `kokoro-onnx` pins `<3.14`):
 
 ```bash
 pip install -r requirements.txt
@@ -133,7 +155,7 @@ Payload (all fields):
 ```
 
 - `voice_path` — optional. If omitted (or missing) the engine runs TTS on `script`.
-- `background_mode` — `procedural` (generated), `clips` (stock clips in `clips/raw`), or `auto`.
+- `background_mode` — `procedural` (generated), `clips` (use videos in `clips/raw/` — see the bundled `sample_assets/demo_payload_clips.json`), or `auto`.
 - `procedural_style` — one of `liquid_gradients`, `floating_particles`, `volumetric_fog`,
   `glowing_orbs`, `energy_fields`, `digital_grids`, `neon_marbling`, `generative`, …
 - Returns `{"success": true, "video_path": "...", "video_url": "/serve_video/...", "words": N}`.
@@ -216,9 +238,9 @@ simply disable that path. The test suite enforces this (`tests/test_hygiene.py`)
 | `background_engine.py` | Procedural motion backgrounds (17 styles, deterministic per seed) |
 | `shorts_v8.py` | Short-form 9:16 renderer |
 | `shine/cinematic_engine/` | Effects library, clip composition, CRT/scanline screen shader |
-| `sample_assets/` | Starter kit: 3 backgrounds, 1 ambient track, 4 fonts, demo voice, demo payload |
+| `sample_assets/` | Starter kit: 7 backgrounds, 3 music loops, 3 vertical clips + poster frames, 4 fonts, demo voice, 2 payloads — see [CREDITS.md](sample_assets/CREDITS.md) |
 | `scripts/` | `demo.sh` (one-command demo), `make_sample_assets.py` (regenerate the starter kit) |
-| `tests/` | Pytest suite — API contract, validation, config, background engine, hygiene |
+| `tests/` | Pytest suite (70 tests) — API, validation, config, background engine, assets/credits, hygiene |
 
 ## 🧪 Tests
 
@@ -269,8 +291,10 @@ CI runs it on every push (`.github/workflows/tests.yml`).
 - **Fonts**: the sample kit bundles Montez (logo), Mileast + Caveat (captions), Fraunces
   (editorial serif). Fonts are third-party — check each upstream license before
   redistributing.
-- **Assets**: everything in `sample_assets/` is procedurally generated by
-  `scripts/make_sample_assets.py` — replace it with your own.
+- **Assets & credits**: backgrounds, music, clips and poster frames are procedurally
+  generated (CC0-1.0) by `scripts/make_sample_assets.py`. Full attribution and license
+  table for every file: [sample_assets/CREDITS.md](sample_assets/CREDITS.md).
+  Regenerate with `python scripts/make_sample_assets.py`.
 
 ## 🤝 Contributing
 
