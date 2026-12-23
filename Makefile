@@ -1,7 +1,10 @@
-.PHONY: demo up down logs health test lint clean
+.PHONY: demo demo-clips up down logs health test lint clean
 
-demo:            ## build, start, render the bundled demo video, stop
+demo:            ## pull/start, render the bundled procedural demo, stop
 	./scripts/demo.sh
+
+demo-clips:      ## same, but render the video-clips payload (bundled clips/raw)
+	PAYLOAD=sample_assets/demo_payload_clips.json ./scripts/demo.sh
 
 up:              ## start the engine in the background
 	docker compose up -d --build

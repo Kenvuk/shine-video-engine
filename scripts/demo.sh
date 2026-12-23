@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+PAYLOAD="${PAYLOAD:-sample_assets/demo_payload.json}"
 PORT="${PORT:-5000}"
 BASE="http://127.0.0.1:${PORT}"
 
@@ -35,7 +36,7 @@ curl -fsS "${BASE}/health" | head -c 300; echo
 echo "==> POST /create_video_shorts (bundled sample payload)"
 RESP=$(curl -sS --max-time 1800 -X POST "${BASE}/create_video_shorts" \
   -H 'Content-Type: application/json' \
-  --data-binary @sample_assets/demo_payload.json)
+  --data-binary @"${PAYLOAD}")
 echo "$RESP"
 
 if echo "$RESP" | grep -q '"success": *true'; then
