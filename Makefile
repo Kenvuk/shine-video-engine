@@ -1,13 +1,17 @@
-.PHONY: demo demo-clips up down logs health test lint clean
+.PHONY: demo demo-build demo-clips up down logs health test clean
 
-demo:            ## pull/start, render the bundled procedural demo, stop
+demo:            ## pull prebuilt image, render the bundled procedural demo, stop
 	./scripts/demo.sh
 
-demo-clips:      ## same, but render the video-clips payload (bundled clips/raw)
+demo-build:      ## build from source instead of pulling (slower first time)
+	BUILD=1 ./scripts/demo.sh
+
+demo-clips:      ## render the bundled video-clips payload (sample_assets/clips/raw)
 	PAYLOAD=sample_assets/demo_payload_clips.json ./scripts/demo.sh
 
-up:              ## start the engine in the background
-	docker compose up -d --build
+up:              ## pull + start the engine in the background
+	docker compose pull --quiet engine || docker compose pull engine
+	docker compose up -d
 
 down:            ## stop and remove the container
 	docker compose down
@@ -21,5 +25,5 @@ health:          ## check the engine is alive
 test:            ## run the test suite locally (needs requirements-dev.txt)
 	python -m pytest -q
 
-clean:           ## remove generated sample output
+clean:           ## remove generated sample output (sudo if container wrote root files)
 	rm -rf sample_assets/final sample_assets/cache

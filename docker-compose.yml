@@ -1,7 +1,9 @@
 services:
   engine:
+    # Pull the prebuilt multi-arch image from GHCR. SHINE_IMAGE overrides the tag.
+    # Local dev: `docker compose build` / `make demo-build` builds from source instead.
+    image: ${SHINE_IMAGE:-ghcr.io/kenvuk/shine-video-engine:latest}
     build: .
-    image: shine-video-engine:local
     container_name: shine-video-engine
     ports:
       - "${PORT:-5000}:5000"   # host port; container always listens on 5000
@@ -12,7 +14,7 @@ services:
       # FISH_API_KEY: ...                            # optional: Fish Audio TTS
       # GEMINI_API_KEY: ...                          # optional: Gemini TTS fallback
     volumes:
-      # the bundled sample kit (backgrounds, music, fonts, demo voice)
+      # the bundled sample kit (backgrounds, music, fonts, clips, demo voice)
       - ./sample_assets:/app/shine_data
     restart: unless-stopped
     healthcheck:

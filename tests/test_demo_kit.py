@@ -36,3 +36,16 @@ def test_compose_mounts_the_sample_kit():
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "./sample_assets:/app/shine_data" in compose
     assert "${PORT:-5000}:5000" in compose
+
+
+def test_compose_defaults_to_prebuilt_ghcr_image():
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "ghcr.io/kenvuk/shine-video-engine:latest" in compose
+    assert "build: ." in compose  # local source build stays available
+
+
+def test_publish_workflow_builds_both_arches():
+    wf = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
+    assert "linux/amd64,linux/arm64" in wf
+    assert "ghcr.io/kenvuk/shine-video-engine" in wf
+    assert "smoke-pull" in wf

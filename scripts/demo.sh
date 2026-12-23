@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# One-command demo: start the engine (Docker Compose), wait for health,
-# POST the bundled payload, print where the rendered video landed.
+# One-command demo: start the engine, wait for health, POST a bundled payload,
+# print where the rendered video landed.
 #
-#   ./scripts/demo.sh          # build + start + render
-#   KEEP=1 ./scripts/demo.sh   # leave the container running afterwards
+#   ./scripts/demo.sh            # pull prebuilt image (fast) + start + render
+#   BUILD=1 ./scripts/demo.sh    # build the image from source instead of pulling
+#   PAYLOAD=sample_assets/demo_payload_clips.json ./scripts/demo.sh   # clips payload
+#   KEEP=1 ./scripts/demo.sh     # leave the container running afterwards
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,8 +21,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "==> starting engine (docker compose up -d --build)"
-docker compose up -d --build
+if [ "${BUILD:-0}" = "1" ]; then
+  echo "==> building image from source (docker compose up -d --build)"
+  docker compose up -d --build
+else
+  echo "==> pulling prebuilt image (docker compose pull)"
+  docker compose pull --quiet engine || docker compose pull engine
+  echo "==> starting engine (docker compose up -d)"
+  docker compose up -d
+fi
 
 echo "==> waiting for ${BASE}/health"
 for i in $(seq 1 60); do
@@ -33,7 +42,7 @@ for i in $(seq 1 60); do
 done
 curl -fsS "${BASE}/health" | head -c 300; echo
 
-echo "==> POST /create_video_shorts (bundled sample payload)"
+echo "==> POST /create_video_shorts (${PAYLOAD})"
 RESP=$(curl -sS --max-time 1800 -X POST "${BASE}/create_video_shorts" \
   -H 'Content-Type: application/json' \
   --data-binary @"${PAYLOAD}")
