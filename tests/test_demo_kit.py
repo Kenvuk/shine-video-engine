@@ -35,4 +35,4 @@ def test_demo_payload_style_is_known():
 def test_compose_mounts_the_sample_kit():
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "./sample_assets:/app/shine_data" in compose
-    assert "5000:5000" in compose
+    assert "${PORT:-5000}:5000" in compose

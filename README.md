@@ -180,7 +180,7 @@ curl -o out.mp4 http://localhost:5000/serve_video/<filename>
 
 | Symptom | Cause / fix |
 |---|---|
-| `make demo` never reports healthy | Port 5000 is taken — change the host port in `docker-compose.yml`, then check `docker compose logs engine`. |
+| `make demo` fails with `port is already allocated` | Host port 5000 is in use. Run with another port: `PORT=5050 make demo` (compose maps `${PORT:-5000}:5000`), then check `docker compose logs engine`. |
 | `render failed: TTS failed` | No voice available. Pass `voice_path` to an audio file, or set `FISH_API_KEY` / `GEMINI_API_KEY`. |
 | `shorts: procedural plate failed` | `ffmpeg` missing, or data dir not writable. Docker installs ffmpeg; bare-metal needs it on `PATH`. |
 | `PermissionError: '/app/shine_data'` | Bare-metal run without `/app`. Export `SHINE_DATA_DIR=$PWD/sample_assets` (and `APATHEIA_DATA_DIR`). |
