@@ -248,7 +248,7 @@ def start_cloudflared():
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
         )
         time.sleep(3)
-        print("Cloudflare tunnel running at https://example.com")
+        print("Cloudflare tunnel started" + (f" ({PUBLIC_BASE_URL})" if PUBLIC_BASE_URL else ""))
         return proc
     except Exception as e:
         print(f"WARNING: Could not start cloudflared: {e}")
