@@ -45,9 +45,11 @@ What `make demo` does: builds the image → starts the engine (`docker compose u
 waits for `/health` → `POST /create_video_shorts` with the bundled demo payload →
 prints where the finished MP4 landed in `sample_assets/final/` → stops the container.
 
-- Measured on the test laptop (x86_64, Python 3.14, ffmpeg 7.1): **3 min 58 s** for the
-  15 s clip — 40 s of that is baking the procedural background plate, which is cached
-  and reused on reruns. Docker image build time is extra (first build only).
+- Measured end-to-end: **5 min 37 s** on a 2-vCPU ARM64 VPS (`aarch64`) — including
+  container start, health check and serving; the render itself took 287 s (61 s of that
+  is baking the procedural background plate, cached for reruns). On an x86_64 laptop the
+  render took 3 min 58 s. First `docker compose build` took 269 s (676 MB image).
+- On a machine where port 5000 is taken, run with another host port: `PORT=5050 make demo`.
 - No API keys needed: the demo voice is pre-rendered and shipped in `sample_assets/voice/`.
 - Output: `1080×1920`, `30 fps`, H.264 + AAC, ~15 s.
 
@@ -187,6 +189,7 @@ curl -o out.mp4 http://localhost:5000/serve_video/<filename>
 | `ModuleNotFoundError: audioop` (Python 3.13+) | `pydub` needs the backport: `pip install audioop-lts`. Docker pins Python 3.11. |
 | Second request returns 429 | Renders are serialized. Poll `/render_status`; if a render died, `POST /api/clear_render_lock`. |
 | Captions render as `.notdef` boxes | `sample_assets/fonts/` wasn't mounted. Keep the volume `./sample_assets:/app/shine_data`. |
+| `Permission denied` deleting `sample_assets/final/` | The container writes outputs as root; clean with `sudo rm -rf sample_assets/final sample_assets/cache` (or `sudo make clean`). |
 | `serve_video` returns 404 | The filename is looked up in the brand's `final/` dir — use the exact basename from `video_path`. |
 
 ## ⚙️ Configuration

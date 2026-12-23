@@ -235,9 +235,16 @@ Repo: https://github.com/Kenvuk/shine-video-engine (MIT)
 
 ## Timing note
 
-Render time measured on the SHINE VPS (aarch64, 2 vCPU): **see the README "One-command
-quick start" section** — it states the measured numbers for the VPS and for a laptop.
-Do not quote faster numbers than what the README says.
+Measured and safe to quote:
+
+- End-to-end `make demo` on a 2-vCPU ARM64 VPS: **5 min 37 s** (includes container start,
+  health check, render and serve).
+- Render itself: **287 s** for the 15 s clip (61 s is baking the procedural background
+  plate; cached for reruns).
+- x86_64 laptop render: 3 min 58 s.
+- First `docker compose build`: 269 s on ARM64, 676 MB image.
+
+Do not quote faster numbers than these.
 
 ## Promotion log
 
