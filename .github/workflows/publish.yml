@@ -37,10 +37,21 @@ jobs:
         with:
           images: ghcr.io/kenvuk/shine-video-engine
           tags: |
-            type=ref,event=branch,prefix=
+            type=raw,value=edge,enable=${{ github.ref_type == 'branch' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+
+      - name: Make the GHCR package public (best effort)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X PATCH \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/user/packages/container/shine-video-engine \
+            -d '{"visibility":"public"}'
 
       - name: Build and push multi-arch image (linux/amd64, linux/arm64)
         uses: docker/build-push-action@v6
