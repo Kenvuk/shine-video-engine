@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.0"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-f5dc6e.svg"></a>
+  <a href="https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.1"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.1-f5dc6e.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%20to%203.13-3776AB.svg">
   <img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-multi--arch%20image-2496ED.svg">
@@ -32,7 +32,8 @@
 | **Python** | 3.11–3.13 (Docker image pins 3.11) |
 | **Image** | 676 MB, multi-arch `linux/amd64` + `linux/arm64` on GHCR |
 | **First build from source** | 269 s (2-vCPU ARM64) — or skip it: `make demo` pulls the prebuilt image |
-| **Demo render** | 287 s for a 15 s 1080×1920 clip on 2-vCPU ARM64 (laptop: 238 s) |
+| **Demo render** | 214–287 s for a 15 s 1080×1920 clip on 2-vCPU ARM64 (cache-dependent; laptop: 238 s) |
+| **`make demo`** | 6 min 40 s with prebuilt image (pull) · 5 min 37 s build-from-source — both measured on 2-vCPU ARM64 |
 | **Renderer** | FFmpeg + MoviePy; H.264 + AAC; 30 fps |
 | **Bundled kit** | 7 backgrounds, 3 music loops, 3 sample clips + frames, 4 fonts, demo voice, 2 payloads |
 
@@ -71,9 +72,11 @@ where the MP4 landed in `sample_assets/final/` → stops the container.
 - Port 5000 taken? `PORT=5050 make demo`.
 - Render the video-clips payload instead: `make demo-clips` (uses `sample_assets/clips/raw/`).
 - Want to build from source? `make demo-build` (first build 269 s on 2-vCPU ARM64, 676 MB image).
-- Measured end-to-end: **PULL_TIMING_PLACEHOLDER** with the prebuilt image on a 2-vCPU ARM64 VPS;
-  **5 min 37 s** when building from source. The render itself is 287 s (61 s of it bakes the
-  procedural background plate, cached on reruns) — the prebuilt image saves the build, not the render.
+- Measured end-to-end on a 2-vCPU ARM64 VPS: **6 min 40 s** with the prebuilt image (render
+  213.6 s; the rest is pulling the 676 MB image + start-up — pull time depends on your link),
+  **5 min 37 s** when building from source (269 s build + 287 s render). The prebuilt image skips
+  the build; it does not make the render faster. The render itself is 214–287 s for this 15 s
+  clip (61 s of it bakes the procedural background plate, cached on reruns).
 
 Prefer Docker Compose directly?
 

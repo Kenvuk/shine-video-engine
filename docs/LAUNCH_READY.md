@@ -7,12 +7,12 @@ Links used throughout:
 
 - Repo: https://github.com/Kenvuk/shine-video-engine
 - Demo GIF (in README, above the fold): https://github.com/Kenvuk/shine-video-engine#-see-it-produce-a-video
-- Demo video with audio (release asset): https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
-- Release: https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.0
+- Demo video with audio (release asset): https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
+- Release: https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.1
 
 Verified facts you can quote: 1080×1920, 30 fps, 15.000 s, H.264 + AAC; rendered from a
-JSON payload with the bundled sample kit and **no API keys**; `make demo` runs it with
-Docker Compose. Measured render time: see the Timing note at the bottom of this file.
+JSON payload with the bundled sample kit and **no API keys**; `make demo` pulls a prebuilt
+multi-arch image and runs it with Docker Compose. Timing: see the Timing note at the bottom.
 
 ---
 
@@ -42,7 +42,7 @@ The background engine generates deterministic motion plates (17 styles, seeded p
 render), so there is no stock footage to license. Renders are serialized behind a lock so
 it stays memory-bounded on small hardware (tested on a 2-vCPU ARM64 VPS).
 
-Demo (15 s clip, with audio): https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
+Demo (15 s clip, with audio): https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
 Code (MIT, tests + CI): https://github.com/Kenvuk/shine-video-engine
 
 Happy to answer questions about the render pipeline, the procedural background
@@ -80,7 +80,7 @@ needed to try it.
   good-first issue)
 - MIT, pytest suite + GitHub Actions CI
 
-Demo clip: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
+Demo clip: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
 Repo: https://github.com/Kenvuk/shine-video-engine
 
 Feedback welcome — especially setup friction and what recipes to add next.
@@ -109,7 +109,7 @@ Built it because per-minute video APIs got expensive for the volume I needed, an
 pipeline was simple enough to run on the 2-vCPU ARM box I already had, driven by n8n.
 
 Demo clip with audio:
-https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
+https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
 
 Repo:
 https://github.com/Kenvuk/shine-video-engine
@@ -152,7 +152,7 @@ No API keys — the demo voice + assets ship in the repo.
 No stock footage. background_engine.py generates deterministic motion plates — 17 styles,
 seeded per render — so every clip is unique and there's nothing to license.
 
-Demo with audio: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
+Demo with audio: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
 ```
 
 **Post 4**
@@ -197,7 +197,7 @@ motion backgrounds and async render status.
 - Licence: MIT
 - Language: Python
 - Self-hosting: Docker Compose (`docker-compose.yml` + `make demo`), runs on 2-vCPU ARM64
-- Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.0/demo.mp4
+- Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
 ```
 
 ---
@@ -235,16 +235,17 @@ Repo: https://github.com/Kenvuk/shine-video-engine (MIT)
 
 ## Timing note
 
-Measured and safe to quote:
+Measured and safe to quote (2-vCPU ARM64 VPS unless noted):
 
-- End-to-end `make demo` on a 2-vCPU ARM64 VPS: **5 min 37 s** (includes container start,
-  health check, render and serve).
-- Render itself: **287 s** for the 15 s clip (61 s is baking the procedural background
-  plate; cached for reruns).
+- `make demo` with the prebuilt image: **6 min 40 s** end-to-end (render 213.6 s; rest is
+  pulling the 676 MB image + start-up — depends on your link).
+- `make demo-build` from source: **5 min 37 s** end-to-end (269 s build + 287 s render).
+- Render alone: **214–287 s** for the 15 s clip (61 s = procedural plate bake, cached after).
 - x86_64 laptop render: 3 min 58 s.
-- First `docker compose build`: 269 s on ARM64, 676 MB image.
+- Image: 676 MB, multi-arch (linux/amd64 + linux/arm64), on GHCR.
 
-Do not quote faster numbers than these.
+The prebuilt image skips the build, not the render — on a slow link pulling can cost as
+much as building. Do not quote faster numbers than these.
 
 ## Promotion log
 

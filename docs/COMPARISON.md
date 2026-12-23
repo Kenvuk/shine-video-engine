@@ -30,5 +30,6 @@ Short, factual comparison. Corrections via issue/PR welcome.
 | Step | 2-vCPU ARM64 VPS | x86_64 laptop |
 |---|---|---|
 | First build from source | 269 s (676 MB image) | — |
-| Render 15 s 1080×1920 clip | 287 s (61 s procedural plate bake, then cached) | 238 s |
-| End-to-end `make demo` (build path) | 5 min 37 s | — |
+| Render 15 s 1080×1920 clip | 214–287 s (61 s procedural plate bake, cached after; varies with whisper cache) | 238 s |
+| End-to-end `make demo`, source build | 5 min 37 s (269 s build) | — |
+| End-to-end `make demo`, prebuilt GHCR image | 6 min 40 s (676 MB pull + 214 s render) | — |
