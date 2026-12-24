@@ -17,3 +17,6 @@ output/
 reels/
 *.log
 .DS_Store
+
+# Virtual environment
+.venv/

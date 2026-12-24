@@ -282,6 +282,7 @@ CI runs it on every push (`.github/workflows/tests.yml`).
 | `GET` | `/serve_video/<filename>` | Serve a rendered file |
 | `GET` | `/public_video/<filename>` | Serve a public file |
 | `GET` | `/status_dashboard?brand=shine\|apatheia` | Built-in HTML progress dashboard |
+| `GET` | `/ui` | Web UI for job monitoring and MP4 preview |
 | `GET` | `/api/status`, `/api/recent_renders`, `/api/logs` | Introspection |
 | `POST` | `/api/clear_render_lock` | Clear a stuck render lock |
 
