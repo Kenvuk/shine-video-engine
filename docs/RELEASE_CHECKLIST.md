@@ -31,7 +31,7 @@ make demo
 ## Docs & repo hygiene
 
 - [ ] README timing matches the measured run (state machine + arch).
-- [ ] README media (`docs/cover.png`, `docs/demo.gif`, `docs/demo.mp4`) render on github.com.
+- [ ] README media (`docs/demo.gif`, `docs/cover.png`, `docs/demo.mp4`) render on github.com.
 - [ ] `tests/test_hygiene.py` and `tests/test_docs_assets.py` pass (no keys, no broken media/links).
 - [ ] `grep -rn "mrsalih\|/home/" --exclude-dir=.git .` returns nothing.
 - [ ] Release notes list verified specs only; asset checksum matches `docs/demo.mp4`.

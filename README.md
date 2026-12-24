@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/cover.png" alt="SHINE Video Engine — turn JSON into finished videos, self-hosted" width="100%">
+</p>
+
 <h1 align="center">SHINE Video Engine</h1>
 
 <p align="center">
