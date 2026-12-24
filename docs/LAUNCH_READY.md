@@ -35,8 +35,9 @@ procedurally generated motion background.
   git clone https://github.com/Kenvuk/shine-video-engine && cd shine-video-engine
   make demo
 
-`make demo` builds the Docker image, starts the engine, POSTs the bundled sample payload
-and prints the output path. No API keys: the demo voice and assets ship in the repo.
+`make demo` pulls the prebuilt multi-arch Docker image (amd64 + arm64), starts the
+engine, POSTs the bundled sample payload and prints the output path. No API keys: the
+demo voice and assets ship in the repo.
 
 The background engine generates deterministic motion plates (17 styles, seeded per
 render), so there is no stock footage to license. Renders are serialized behind a lock so
@@ -69,15 +70,14 @@ stock footage.
   git clone https://github.com/Kenvuk/shine-video-engine && cd shine-video-engine
   make demo
 
-`make demo` builds the image with Docker Compose, waits for /health, POSTs the bundled
-payload and prints where the MP4 landed. Bundled sample kit means no API keys or assets
-needed to try it.
+`make demo` pulls the prebuilt multi-arch image with Docker Compose, waits for /health,
+POSTs the bundled payload and prints where the MP4 landed. The bundled sample kit means
+no API keys or assets are needed to try it.
 
 - API: Flask (POST /create_video_shorts, /create_longform, /generate_voice, /render_status …)
 - Render: FFmpeg + MoviePy; 1080x1920 @ 30 fps, H.264 + AAC
 - Backgrounds: procedural, 17 styles, deterministic per seed
-- Runs on a 2-vCPU ARM64 VPS (and should be fine on a Pi — prebuilt ARM images are a
-  good-first issue)
+- Runs on a 2-vCPU ARM64 VPS; prebuilt amd64 + arm64 images on GHCR (Pi-class hardware)
 - MIT, pytest suite + GitHub Actions CI
 
 Demo clip: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
@@ -142,8 +142,8 @@ One command:
 
 git clone https://github.com/Kenvuk/shine-video-engine && cd shine-video-engine && make demo
 
-Docker Compose builds it, waits for /health, POSTs the bundled payload, prints the MP4.
-No API keys — the demo voice + assets ship in the repo.
+Docker Compose pulls the prebuilt image, waits for /health, POSTs the bundled payload,
+prints the MP4. No API keys — the demo voice + assets ship in the repo.
 ```
 
 **Post 3**
