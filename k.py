@@ -7233,6 +7233,228 @@ setInterval(loadLogs,30000);
 </body>
 </html>"""
 
+_UI_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINE — Job Monitor & Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#181008;
+  --panel:#141008;
+  --inset:#0a0804;
+  --border:#3a2a10;
+  --gold:#ffc83d;
+  --fire:#ff7b24;
+  --cream:#f7f2ea;
+  --dim:#a08050;
+  --green:#3dff8f;
+  --red:#ff5533;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(ellipse 80% 70% at 50% 20%,#3a1c0a 0%,#24140a 50%,#181008 100%) fixed;
+  background-color:var(--bg);
+  color:var(--cream);font-family:'Montserrat',sans-serif;min-height:100vh;padding:32px 20px 64px;
+}
+.container{max-width:960px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.brand{
+  font-family:'Cinzel',serif;font-size:40px;font-weight:900;font-variant:small-caps;letter-spacing:.08em;color:var(--gold);
+  text-shadow:0 0 8px rgba(255,200,61,.7),0 0 22px rgba(255,160,40,.55),0 0 45px rgba(255,123,36,.4);
+}
+.brand span{
+  font-family:'Montserrat',sans-serif;font-variant:normal;font-size:12px;font-weight:400;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--dim);text-shadow:none;margin-left:14px;
+}
+.nav-link{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-align:center;color:var(--fire);background:rgba(255,123,36,.1);text-decoration:none;border:1px solid var(--border);padding:7px 18px;border-radius:20px;transition:.2s}
+.nav-link:hover{color:var(--gold);border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.4)}
+.card{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:30px;margin-bottom:18px}
+.card::before{
+  content:"";position:absolute;left:0;right:0;top:-1px;height:2px;
+  background:linear-gradient(90deg,transparent,#c2500f 20%,#e0a030 50%,#b0300a 80%,transparent);
+}
+.card-title{font-size:11px;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:var(--dim);margin-bottom:20px}
+.status-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:7px 18px;border-radius:3px;border:1px solid var(--border);color:var(--dim)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.active{color:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(255,200,61,.5)}
+.badge.active .dot{animation:pulse 1s infinite}
+.badge.done{color:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(61,255,143,.4)}
+.badge.error{color:var(--red);border-color:var(--red);box-shadow:0 0 12px rgba(255,85,51,.4)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.progress-track{height:34px;background:var(--inset);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--fire),var(--gold));box-shadow:0 0 16px rgba(255,160,40,.7);transition:width .5s ease}
+.meta-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:20px}
+.meta-box{background:var(--inset);border:1px solid var(--border);border-radius:4px;padding:16px;text-align:center}
+.meta-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.3em;color:var(--dim);margin-bottom:8px}
+.meta-val{font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);text-shadow:0 0 12px rgba(255,200,61,.5)}
+.err-box{display:none;margin-top:12px;padding:10px 14px;border-radius:4px;background:rgba(255,85,51,.1);border:1px solid rgba(255,85,51,.4);color:#ff8a70;font-size:12px}
+.renders-list{display:flex;flex-direction:column;gap:12px}
+.render-item{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:14px}
+.render-name{font-weight:600;font-size:14px;color:var(--cream);word-break:break-all;margin-bottom:6px}
+.render-info{font-size:12px;color:var(--dim);margin-bottom:10px}
+.render-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:6px 14px;font-size:12px;font-weight:600;border-radius:4px;text-decoration:none;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--cream);transition:.2s}
+.btn-primary{background:var(--gold);color:#120c06;border-color:var(--gold);box-shadow:0 0 12px rgba(255,200,61,.4)}
+.btn:hover{opacity:.85}
+video{width:220px;max-height:160px;border-radius:4px;background:#000;border:1px solid var(--border)}
+.empty{font-size:13px;color:var(--dim);padding:12px 0}
+@media(max-width:640px){
+  .card{padding:20px}
+  .render-item{grid-template-columns:1fr}
+  video{width:100%;max-height:240px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">Shine <span>Job Monitor</span></div>
+    <a class="nav-link" href="/status_dashboard">Classic Dashboard</a>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Active Render Job</div>
+    <div class="status-head">
+      <div id="badge" class="badge"><span class="dot"></span><span id="badgeText">IDLE</span></div>
+      <div style="font-size:12px;color:var(--dim)" id="stepText">Step 0 / 0 — Idle</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim)">
+      <span id="progPct">0%</span>
+      <span id="diskText">Disk: —</span>
+    </div>
+    <div class="meta-row">
+      <div class="meta-box"><div class="meta-label">Elapsed</div><div class="meta-val" id="tElapsed">00:00</div></div>
+      <div class="meta-box"><div class="meta-label">ETA</div><div class="meta-val" id="tEta">--:--</div></div>
+      <div class="meta-box"><div class="meta-label">Memory</div><div class="meta-val" id="memPct">--%</div></div>
+    </div>
+    <div class="err-box" id="errBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recent Renders</div>
+    <div id="rendersList" class="renders-list"><div class="empty">Loading recent renders…</div></div>
+  </div>
+</div>
+
+<script>
+function fmt(s){
+  if(s==null||s===0) return '--:--';
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sc=Math.floor(s%60);
+  return h>0 ? [h,m,sc].map(x=>String(x).padStart(2,'0')).join(':')
+             : [m,sc].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d=new Date(iso);
+  return isNaN(d.getTime()) ? iso : d.toLocaleString();
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function pollStatus(){
+  try{
+    const [stRes, rsRes] = await Promise.all([
+      fetch('/api/status'),
+      fetch('/render_status')
+    ]);
+    const st = await stRes.json();
+    const r = await rsRes.json();
+
+    const badge = document.getElementById('badge');
+    const badgeText = document.getElementById('badgeText');
+    badge.className = 'badge';
+    if(r.active){ badge.classList.add('active'); badgeText.textContent = 'RENDERING'; }
+    else if(r.error){ badge.classList.add('error'); badgeText.textContent = 'FAILED'; }
+    else if(r.output_path){ badge.classList.add('done'); badgeText.textContent = 'COMPLETE'; }
+    else{ badgeText.textContent = 'IDLE'; }
+
+    const pct = r.percent_complete || 0;
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progPct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('stepText').textContent =
+      `Step ${r.step_number || 0} / ${r.total_steps || 0} — ${r.current_step || 'Idle'}`;
+    document.getElementById('tElapsed').textContent = fmt(r.elapsed_seconds);
+    document.getElementById('tEta').textContent = fmt(r.eta_seconds);
+
+    if(st.disk){
+      document.getElementById('diskText').textContent =
+        `Disk: ${st.disk.used_gb} / ${st.disk.total_gb} GB (${st.disk.used_pct}%)`;
+    }
+    if(st.memory_pct != null){
+      document.getElementById('memPct').textContent = st.memory_pct + '%';
+    }
+
+    const eb = document.getElementById('errBox');
+    if(r.error){
+      eb.textContent = 'Error: ' + r.error;
+      eb.style.display = 'block';
+    } else {
+      eb.style.display = 'none';
+    }
+  }catch(e){
+    console.warn('Status poll failed:', e);
+  }
+}
+
+let lastRenders = '';
+
+async function pollRenders(){
+  try{
+    const res = await fetch('/api/recent_renders');
+    const data = await res.json();
+    const key = JSON.stringify(data.files || []);
+    if(key === lastRenders) return; // daftar tidak berubah, video tidak di-reset
+    lastRenders = key;
+
+    const el = document.getElementById('rendersList');
+    if(!data.files || !data.files.length){
+      el.innerHTML = '<div class="empty">No rendered MP4 files found yet.</div>';
+      return;
+    }
+    el.innerHTML = data.files.map(f => {
+      const src = '/serve_video/' + encodeURIComponent(f.filename);
+      const name = esc(f.filename);
+      return `
+        <div class="render-item">
+          <div>
+            <div class="render-name">${name}</div>
+            <div class="render-info">${esc(f.size_mb)} MB · ${esc(fmtDate(f.modified))}</div>
+            <div class="render-actions">
+              <a class="btn btn-primary" href="${src}" download="${name}">Download</a>
+              <a class="btn" href="${src}" target="_blank">Open</a>
+            </div>
+          </div>
+          <video controls preload="metadata" src="${src}"></video>
+        </div>
+      `;
+    }).join('');
+  }catch(e){
+    console.warn('Recent renders poll failed:', e);
+  }
+}
+
+pollStatus();
+pollRenders();
+setInterval(pollStatus, 3000);
+setInterval(pollRenders, 10000);
+</script>
+</body>
+</html>"""
+
+
+@app.route("/ui", methods=["GET"])
+def ui_dashboard():
+    """Serve the job monitoring and video preview web UI."""
+    return _UI_HTML
+
 
 # ── End Dashboard ─────────────────────────────────────────────────────
 
