@@ -1,0 +1,20 @@
+{
+  "name": "SHINE Video Engine",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && pip install -q -r requirements-dev.txt",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "SHINE engine (Flask)", "onAutoForward": "notify" }
+  },
+  "containerEnv": {
+    "SHINE_DATA_DIR": "/workspaces/shine-video-engine/sample_assets"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

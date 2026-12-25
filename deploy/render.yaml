@@ -1,0 +1,25 @@
+# Render blueprint — UNTESTED by the maintainer (see deploy/README.md).
+# Deploy with: Render dashboard → New → Blueprint → pick this repo (it reads deploy/render.yaml).
+services:
+  - type: web
+    name: shine-video-engine
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    plan: starter
+    autoDeploy: true
+    envVars:
+      - key: SHINE_DATA_DIR
+        value: /app/shine_data
+      - key: APATHEIA_DATA_DIR
+        value: /app/shine_data
+      - key: PORT
+        value: 5000
+      # Optional keys:
+      # - key: FISH_API_KEY
+      #   sync: false
+      # - key: GEMINI_API_KEY
+      #   sync: false
+      # - key: PUBLIC_BASE_URL
+      #   value: https://shine-video-engine.onrender.com
