@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "My neighbour knocked at midnight. She was holding my missing dog. I still can't believe it.",
+  "voice_path": "/app/shine_data/voice/examples/reddit-story.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "atmospheric_light_rays",
+  "seed": 14,
+  "seconds": 10
+}

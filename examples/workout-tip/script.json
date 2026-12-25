@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Push-ups do not need a gym. Three sets of ten, five days a week. Start today.",
+  "voice_path": "/app/shine_data/voice/examples/workout-tip.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "abstract_waveforms",
+  "seed": 18,
+  "seconds": 10
+}

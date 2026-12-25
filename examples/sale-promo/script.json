@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Summer sale ends Sunday. Forty percent off everything, online and in store. Use code SUN40.",
+  "voice_path": "/app/shine_data/voice/examples/sale-promo.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "neon_marbling",
+  "seed": 19,
+  "seconds": 10
+}

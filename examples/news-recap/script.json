@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Three things happened today: markets rallied, the storm moved east, and the bill passed.",
+  "voice_path": "/app/shine_data/voice/examples/news-recap.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "digital_grids",
+  "seed": 13,
+  "seconds": 10
+}

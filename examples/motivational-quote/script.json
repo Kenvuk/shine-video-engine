@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "You do not need more time. You need one honest hour, spent on the thing that scares you.",
+  "voice_path": "/app/shine_data/voice/examples/motivational-quote.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "volumetric_fog",
+  "seed": 11,
+  "seconds": 10
+}

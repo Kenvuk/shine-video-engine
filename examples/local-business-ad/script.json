@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Fresh bread every morning from six. Corner of Market Street. Your neighbourhood bakery.",
+  "voice_path": "/app/shine_data/voice/examples/local-business-ad.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "fluid_distortions",
+  "seed": 21,
+  "seconds": 10
+}

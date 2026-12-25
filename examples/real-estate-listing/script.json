@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Sunlit two-bedroom apartment. Nine minutes to the station. Parking included. Viewings this weekend.",
+  "voice_path": "/app/shine_data/voice/examples/real-estate-listing.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "organic_flowing_shapes",
+  "seed": 16,
+  "seconds": 10
+}

@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "The new Aurora Lamp. Warm light, one touch, twelve hours of battery. Small room, big mood.",
+  "voice_path": "/app/shine_data/voice/examples/product-promo.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "glowing_orbs",
+  "seed": 12,
+  "seconds": 10
+}

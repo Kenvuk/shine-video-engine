@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Compound interest is simple. Your money earns money, and then that money earns money too.",
+  "voice_path": "/app/shine_data/voice/examples/faceless-explainer.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "energy_fields",
+  "seed": 15,
+  "seconds": 10
+}

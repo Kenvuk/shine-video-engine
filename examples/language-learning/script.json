@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Today's word: biblioteca. It means library. Say it slowly: bi-bli-o-te-ca.",
+  "voice_path": "/app/shine_data/voice/examples/language-learning.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "geometric_structures",
+  "seed": 20,
+  "seconds": 10
+}

@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Garlic noodles in ten minutes. Boil, toss, and finish with chilli oil and spring onion.",
+  "voice_path": "/app/shine_data/voice/examples/recipe-card.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "floating_particles",
+  "seed": 17,
+  "seconds": 10
+}

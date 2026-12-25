@@ -1,0 +1,9 @@
+{
+  "brand": "shine",
+  "script": "Send JSON. Get a finished vertical video. Voice-over, timed captions and a moving background — rendered by your own engine, on your own server, in one command.",
+  "voice_path": "/app/shine_data/voice/examples/hero.mp3",
+  "background_mode": "procedural",
+  "procedural_style": "liquid_gradients",
+  "seed": 42,
+  "seconds": 15
+}
