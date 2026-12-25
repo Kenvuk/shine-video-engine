@@ -1,0 +1,8 @@
+{
+  "brand": "shine",
+  "script": "Your script becomes a finished video. One JSON request. Voice-over, animated captions, motion backgrounds, and a vertical render \u2014 all running on your own server.",
+  "voice_path": "/app/shine_data/voice/demo_voice.mp3",
+  "background_mode": "procedural",
+  "seed": 42,
+  "procedural_style": "liquid_gradients"
+}

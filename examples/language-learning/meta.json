@@ -1,0 +1,15 @@
+{
+  "slug": "language-learning",
+  "title": "Language learning",
+  "duration_sec": 10.112,
+  "render_time_sec": 215.0,
+  "render_bytes_native": 12034347,
+  "committed_bytes": 892180,
+  "reencode_time_sec": 7.7,
+  "output_note": "Re-encoded with ffmpeg (libx264, crf 30, preset slow, +faststart) from the engine render to keep repo size down. Engine-native file size recorded in render_bytes_native. Visual content identical.",
+  "hardware": "x86_64 \u2014 Intel Core i5-8265U (8 threads), 15 GB RAM, Linux 6.12, ffmpeg 7.1.5, Python 3.14.9",
+  "engine_commit": "4beca53",
+  "voice_source": "Edge-TTS en-US-AriaNeural",
+  "caption_preset": "default (Mileast)",
+  "background_preset": "geometric_structures"
+}

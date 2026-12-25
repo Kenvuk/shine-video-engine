@@ -1,0 +1,15 @@
+{
+  "slug": "local-business-ad",
+  "title": "Local business ad",
+  "duration_sec": 10.112,
+  "render_time_sec": 156.2,
+  "render_bytes_native": 9001961,
+  "committed_bytes": 737606,
+  "reencode_time_sec": 7.1,
+  "output_note": "Re-encoded with ffmpeg (libx264, crf 30, preset slow, +faststart) from the engine render to keep repo size down. Engine-native file size recorded in render_bytes_native. Visual content identical.",
+  "hardware": "x86_64 \u2014 Intel Core i5-8265U (8 threads), 15 GB RAM, Linux 6.12, ffmpeg 7.1.5, Python 3.14.9",
+  "engine_commit": "4beca53",
+  "voice_source": "Edge-TTS en-US-AriaNeural",
+  "caption_preset": "default (Mileast)",
+  "background_preset": "fluid_distortions"
+}

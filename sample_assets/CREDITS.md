@@ -26,6 +26,19 @@ own license noted below. Re-create the generated assets with
 | `frames/clip_particles.jpg` | Still from `clip_particles.mp4` | `scripts/make_sample_assets.py` |
 | `frames/clip_text_card.jpg` | Still from `clip_text_card.mp4` | `scripts/make_sample_assets.py` |
 
+## Example voices (generated, CC0-1.0)
+
+Per-example narration for `examples/<slug>/script.json`, synthesized with Edge-TTS
+`en-US-AriaNeural` (same source as the bundled demo voice) by
+`scripts/generate_example_voices.py` (needs network):
+
+`voice/examples/hero.mp3`, `motivational-quote.mp3`, `product-promo.mp3`,
+`news-recap.mp3`, `reddit-story.mp3`, `faceless-explainer.mp3`,
+`real-estate-listing.mp3`, `recipe-card.mp3`, `workout-tip.mp3`, `sale-promo.mp3`,
+`language-learning.mp3`, `local-business-ad.mp3`
+
+Regenerate: `python scripts/generate_example_voices.py` (or `... <slug>` for one).
+
 ## Voice (generated, CC0-1.0)
 
 | File | What it is | Source |
