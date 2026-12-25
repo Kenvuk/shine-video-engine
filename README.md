@@ -303,7 +303,7 @@ enforces it.
 | `benchmarks/` | Measured render runs — [README](benchmarks/README.md) |
 | `deploy/` | Untested Render/Fly/Railway blueprints + Pi notes — [README](deploy/README.md) |
 | `docs/` | Integrations, presets, comparison, playground, repo metadata, launch drafts |
-| `tests/` | Pytest suite (78 tests) — API, validation, config, background engine, assets, docs links, hygiene |
+| `tests/` | Pytest suite (83 tests) — API, validation, config, background engine, assets, docs links, hygiene |
 
 ## Tests
 

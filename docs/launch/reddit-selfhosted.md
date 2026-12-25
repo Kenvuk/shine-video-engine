@@ -28,7 +28,7 @@ What else is in it:
 - Procedural background engine: 17 styles, seeded per render, no stock footage.
 - Single render lock (one render at a time) so it stays memory-bounded; prebuilt image
   is 676 MB.
-- MIT, 78 tests, GitHub Actions CI that also builds and renders a clip in Docker.
+- MIT, 83 tests, GitHub Actions CI that also builds and renders a clip in Docker.
 
 Honest limits: renders are CPU-bound — ~4-5 min for a 15 s clip on a 2-vCPU ARM64 VPS,
 ~3.5 min on an 8-core laptop; tested on an ARM64 VPS, Raspberry Pi is plausible but not

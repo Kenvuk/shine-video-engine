@@ -65,7 +65,7 @@ as the first community PR.
 
 **8/8**
 ```
-MIT, 78 tests, CI that builds Docker + renders a clip on every push, Docker Compose demo,
+MIT, 83 tests, CI that builds Docker + renders a clip on every push, Docker Compose demo,
 12 examples, roadmap + good-first issues:
 https://github.com/Kenvuk/shine-video-engine
 

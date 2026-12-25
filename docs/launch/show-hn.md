@@ -30,7 +30,7 @@ A few honest limitations:
   animation, Remotion is the better tool.
 
 What's in the repo: 12 example payloads with rendered clips in examples/, a procedural
-background engine (17 styles, deterministic per seed), 78 pytest tests, CI that builds
+background engine (17 styles, deterministic per seed), 83 pytest tests, CI that builds
 Docker and renders a clip on every push, a /ui job monitor contributed by a community
 member.
 

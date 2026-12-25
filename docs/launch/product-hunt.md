@@ -18,7 +18,7 @@ renders a sample clip — no API keys, no cloud account.
 - 17 procedural background styles (seeded, deterministic, no stock footage)
 - Flask REST API + /ui status page; OpenAPI + Postman collection
 - Runs on a 2-vCPU ARM64 VPS or Raspberry Pi-class hardware (arm64 image)
-- MIT licence, 78 tests, GitHub Actions CI
+- MIT licence, 83 tests, GitHub Actions CI
 
 Honest limits: renders are CPU-bound (~4–5 min for 15 s on 2 vCPU), captions use a fixed
 brand style, and there is no hosted version — it is self-hosted by design.
