@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "SHINE Video Engine",
+    "description": "Minimal collection: health, render a short, status, download. Matches docs/openapi.yaml.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Ping",
+      "request": { "method": "GET", "url": "{{baseUrl}}/ping" }
+    },
+    {
+      "name": "Render hero example",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "if (j.success && j.video_path) { pm.collectionVariables.set('lastVideo', j.video_path.split('/').pop()); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"shine\",\n  \"script\": \"Send JSON. Get a finished vertical video. Voice-over, timed captions and a moving background — rendered by your own engine, on your own server, in one command.\",\n  \"voice_path\": \"/app/shine_data/voice/examples/hero.mp3\",\n  \"background_mode\": \"procedural\",\n  \"procedural_style\": \"liquid_gradients\",\n  \"seed\": 42,\n  \"seconds\": 15\n}"
+        },
+        "url": "{{baseUrl}}/create_video_shorts"
+      }
+    },
+    {
+      "name": "Render status",
+      "request": { "method": "GET", "url": "{{baseUrl}}/render_status" }
+    },
+    {
+      "name": "Download last video",
+      "request": { "method": "GET", "url": "{{baseUrl}}/serve_video/{{lastVideo}}" }
+    }
+  ]
+}

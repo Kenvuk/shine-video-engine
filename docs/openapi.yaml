@@ -1,0 +1,241 @@
+openapi: 3.0.3
+info:
+  title: SHINE Video Engine API
+  version: "1.0.1"
+  description: |
+    Self-hosted HTTP video engine. This spec covers the routes used in
+    docs/integrations.md (short-form render + status + health + file serving).
+    Other routes exist — see the README API overview; they are intentionally not
+    modelled here yet (# TODO).
+  license:
+    name: MIT
+    url: https://github.com/Kenvuk/shine-video-engine/blob/main/LICENSE
+servers:
+  - url: http://localhost:5000
+    description: Default docker compose port (host port is ${PORT:-5000})
+paths:
+  /health:
+    get:
+      summary: Service status, available TTS engines and features
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: "1.0.0" }
+                  brands:
+                    type: array
+                    items: { type: string }
+  /ping:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+  /create_video_shorts:
+    post:
+      summary: Render a 9:16 short with voice-over, captions and a motion background
+      description: |
+        Synchronous: returns when the render finishes (or fails). Renders are serialized
+        behind a single lock — a second concurrent call returns 429.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShortsRequest"
+            examples:
+              hero:
+                summary: examples/hero/script.json
+                externalValue: https://github.com/Kenvuk/shine-video-engine/blob/main/examples/hero/script.json
+      responses:
+        "200":
+          description: Render finished
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShortsResponse"
+        "400":
+          description: Validation error (invalid brand, missing script)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Render already in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: TTS or render failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /generate_voice:
+    post:
+      summary: Synthesize a voice-over (needs a configured TTS engine)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string }
+                brand: { type: string, default: shine }
+                voice_path: { type: string, description: Optional output path }
+                voice_file: { type: string, description: Optional voice name override }
+      responses:
+        "200":
+          description: Audio written
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  audio_path: { type: string }
+                  brand: { type: string }
+        "400": { description: No text provided }
+        "500": { description: TTS failed }
+  /render_status:
+    get:
+      summary: Live render progress (alias /status, /video_status)
+      responses:
+        "200":
+          description: Snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  percent_complete: { type: number }
+                  progress_bar: { type: string }
+                  elapsed_seconds: { type: number }
+  /async_status/{job_id}:
+    get:
+      summary: Result of an async job
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Job record
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /stop_render:
+    post:
+      summary: Ask the engine to stop the running render
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string }
+  /serve_video/{filename}:
+    get:
+      summary: Download/serve a rendered file from the brand's final/ directory
+      parameters:
+        - in: path
+          name: filename
+          required: true
+          schema: { type: string }
+        - in: query
+          name: brand
+          schema: { type: string, default: shine }
+      responses:
+        "200":
+          description: The file
+          content:
+            video/mp4:
+              schema: { type: string, format: binary }
+        "404":
+          description: Not found
+# TODO (not modelled yet; see README API overview): /create_video,
+# /create_video_ultra_premium, /create_longform, /create_longform_premium_v2,
+# /tts, /render_overlay, /save_image_from_url, /upload_video, /get_random_images,
+# /public_video/{filename}, /status_dashboard, /ui, /async_status,
+# /api/status, /api/recent_renders, /api/logs, /api/clear_render_lock.
+components:
+  schemas:
+    ShortsRequest:
+      type: object
+      required: [script]
+      properties:
+        brand:
+          type: string
+          enum: [shine, soulaware]
+          default: shine
+        script:
+          type: string
+          description: Narration text (alias field `text` also accepted)
+        voice_path:
+          type: string
+          description: |
+            Audio file to use instead of TTS. Containers path
+            (/app/shine_data/voice/…) or relative to the configured data dir.
+        voice:
+          type: string
+          description: TTS voice name (only used when TTS runs)
+        background_mode:
+          type: string
+          enum: [auto, procedural, clips, legacy, images]
+          default: auto
+        procedural_style:
+          type: string
+          description: One of background_engine.STYLE_NAMES (procedural mode)
+        pack:
+          type: string
+          default: cinematic
+        clips_dir:
+          type: string
+        seconds:
+          type: number
+          description: Clip length in seconds
+        seed:
+          type: integer
+          default: 0
+          description: 0/omitted = fresh random look per render
+    ShortsResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        video_path: { type: string }
+        video_url: { type: string }
+        cover_url: { type: string, nullable: true }
+        brand: { type: string }
+        words: { type: integer }
+        error: { type: string }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean }
+        error: { type: string }
