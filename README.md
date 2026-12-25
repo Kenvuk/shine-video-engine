@@ -1,105 +1,166 @@
 <p align="center">
-  <img src="docs/cover.png" alt="SHINE Video Engine — turn JSON into finished videos, self-hosted" width="100%">
+  <img src="assets/hero.gif" alt="SHINE Video Engine demo: a 15-second captioned vertical video rendered from a JSON payload" width="300">
 </p>
 
 <h1 align="center">SHINE Video Engine</h1>
 
 <p align="center">
-  <strong>Send JSON, get a finished video.</strong> A self-hosted HTTP engine that turns a script into a
-  ready-to-post 9:16 clip — TTS voice-over, word-timed captions, motion backgrounds, FFmpeg encode.
-  Built for creators and automators who'd rather run a 2-vCPU box / Raspberry Pi than pay per-minute video APIs.
+  <strong>JSON in → captioned 9:16 MP4 out. Self-hosted, MIT licensed.</strong><br>
+  Voice-over, word-timed captions and a generated motion background — from one HTTP call.
 </p>
 
 <p align="center">
   <a href="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Kenvuk/shine-video-engine/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="https://github.com/Kenvuk/shine-video-engine/releases/tag/v1.0.1"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.1-f5dc6e.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
-  <img alt="Python" src="https://img.shields.io/badge/python-3.11%20to%203.13-3776AB.svg">
-  <img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-multi--arch%20image-2496ED.svg">
-</p>
-
-## 🎬 Watch JSON become a video
-
-<p align="center">
-  <img src="docs/demo.gif" alt="Demo: a 15-second vertical video rendered by the engine from a JSON payload" width="320">
+  <a href="docker-compose.yml"><img alt="Docker" src="https://img.shields.io/badge/docker-compose%20up-2496ED.svg"></a>
+  <a href="https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Kenvuk%2Fshine-video-engine"><img alt="Open in GitHub Codespaces" src="https://img.shields.io/badge/Codespaces-open%20in%20browser-24292F?logo=github"></a>
+  <a href="docs/openapi.yaml"><img alt="OpenAPI" src="https://img.shields.io/badge/API-OpenAPI%203-6BA539.svg"></a>
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><strong>▶ 15 s demo with audio (mp4)</strong></a> · rendered by this engine from the bundled kit — no stock footage, no paid APIs
+  <a href="examples/hero/output.mp4"><strong>▶ 15 s hero clip with audio (mp4)</strong></a> · <a href="examples/">12 examples</a> · <a href="benchmarks/README.md">benchmarks</a> · <a href="docs/comparison.md">comparison</a>
 </p>
 
-## Quick facts
+## What it is
 
-| | |
-|---|---|
-| **License** | MIT |
-| **Python** | 3.11–3.13 (Docker image pins 3.11) |
-| **Image** | 676 MB, multi-arch `linux/amd64` + `linux/arm64` on GHCR |
-| **First build from source** | 269 s (2-vCPU ARM64) — or skip it: `make demo` pulls the prebuilt image |
-| **Demo render** | 214–287 s for a 15 s 1080×1920 clip on 2-vCPU ARM64 (cache-dependent; laptop: 238 s) |
-| **`make demo`** | 6 min 40 s with prebuilt image (pull) · 5 min 37 s build-from-source — both measured on 2-vCPU ARM64 |
-| **Renderer** | FFmpeg + MoviePy; H.264 + AAC; 30 fps |
-| **Bundled kit** | 7 backgrounds, 3 music loops, 3 sample clips + frames, 4 fonts, demo voice, 2 payloads |
+A small self-hosted **HTTP video engine** (Flask + FFmpeg + MoviePy). Send a JSON payload —
+script, optional voice file, a background choice — and get a finished 1080×1920 MP4 with
+TTS voice-over, Whisper-timed captions and a procedurally generated motion background.
 
-## Why SHINE
+**For** self-hosters and automators (n8n / cron / scripts) who want captioned vertical
+videos on their own hardware instead of paying per-minute video APIs. **It replaces**
+per-render SaaS APIs for the "script → captioned short" use case — not a motion-design
+tool (for bespoke animation, see Remotion).
 
-- **Self-hosted** — one Flask process + FFmpeg, no SaaS, no per-render bill.
-- **Runs on a Raspberry Pi / 2-vCPU ARM64 VPS** — multi-arch image, single render lock, memory-bounded.
-- **JSON in → finished 9:16 MP4 out** — voice-over, word-timed captions, procedural motion backgrounds, effects.
-- **No per-render API cost** — 17 procedural background styles seeded per render, bundled CC0 sample kit.
-
-## How it compares
-
-| | **SHINE** | Paid video APIs | Generic OSS tooling (Remotion, FFmpeg scripts) |
-|---|---|---|---|
-| Cost | Free (MIT) + your server | Per render / per minute | Free, you build the pipeline |
-| Runs on | Your 2-vCPU VPS / Raspberry Pi | Vendor cloud | Anywhere |
-| Input → output | One JSON → finished captioned MP4 | SDK/JSON → video | Code per project |
-| Built-in assets | Procedural backgrounds + bundled CC0 kit | Vendor templates | Bring your own |
-| Automation | HTTP API + async status (n8n-ready) | HTTP API + webhooks | You build it |
-
-Full table and honest trade-offs: [docs/COMPARISON.md](docs/COMPARISON.md).
-
-## ⚡ One-command quick start
+## Quick start
 
 ```bash
 git clone https://github.com/Kenvuk/shine-video-engine.git
 cd shine-video-engine
-make demo
+make demo                              # pull prebuilt image → start → render demo → stop
+make example SLUG=motivational-quote   # render a specific bundled example
 ```
 
-What `make demo` does: pulls the prebuilt multi-arch image (`docker compose pull`) → starts the
-engine → waits for `/health` → `POST /create_video_shorts` with the bundled payload → prints
-where the MP4 landed in `sample_assets/final/` → stops the container.
+- `make demo` pulls `ghcr.io/kenvuk/shine-video-engine:latest` (multi-arch amd64+arm64),
+  waits for `/health`, POSTs the bundled payload and prints the output path in
+  `sample_assets/final/`. No API keys — the voice and assets ship in `sample_assets/`.
+- Payload aliases: `make demo JSON=examples/hero/script.json` or
+  `make example SLUG=hero` (same thing).
+- Port 5000 taken? `PORT=5050 make demo`. Build from source instead of pulling?
+  `make demo-build`.
+- **Measured** (2-vCPU ARM64 VPS): `make demo` **6 min 40 s** with the prebuilt image
+  (render 213.6 s; the rest is pulling the 676 MB image) · **5 min 37 s** building from
+  source (269 s build + 287 s render). Render alone is **214–287 s** for a 15 s clip
+  (61 s = baking the procedural plate, cached after). The image skips the build, not the
+  render. Full numbers: [benchmarks/README.md](benchmarks/README.md).
 
-- No API keys needed — the demo voice and assets ship in `sample_assets/`.
-- Port 5000 taken? `PORT=5050 make demo`.
-- Render the video-clips payload instead: `make demo-clips` (uses `sample_assets/clips/raw/`).
-- Want to build from source? `make demo-build` (first build 269 s on 2-vCPU ARM64, 676 MB image).
-- Measured end-to-end on a 2-vCPU ARM64 VPS: **6 min 40 s** with the prebuilt image (render
-  213.6 s; the rest is pulling the 676 MB image + start-up — pull time depends on your link),
-  **5 min 37 s** when building from source (269 s build + 287 s render). The prebuilt image skips
-  the build; it does not make the render faster. The render itself is 214–287 s for this 15 s
-  clip (61 s of it bakes the procedural background plate, cached on reruns).
+### Try it in 60 seconds (before the render finishes)
 
-Prefer Docker Compose directly?
+1. Click **Open in GitHub Codespaces** above (or Code → Codespaces → Create codespace).
+   The `.devcontainer` installs Python deps, ffmpeg and Docker-in-Docker (~2 min first boot).
+2. In the terminal:
+   ```bash
+   SHINE_DATA_DIR="$PWD/sample_assets" python k.py &
+   curl -s http://localhost:5000/health
+   ```
+3. In a second terminal, fire the request — the **engine starts in seconds; the 15 s
+   render itself takes ~4–5 minutes on Codespaces' 2-core machine**:
+   ```bash
+   curl -s -X POST http://localhost:5000/create_video_shorts \
+     -H 'Content-Type: application/json' --data-binary @examples/hero/script.json
+   ```
+4. The JSON response has the `video_path`; download it with
+   `curl -O http://localhost:5000/serve_video/<basename>`.
+   Docker is available inside the codespace too: `make demo` works there.
 
-```bash
-docker compose pull && docker compose up -d
-curl -s -X POST http://127.0.0.1:5000/create_video_shorts \
-  -H 'Content-Type: application/json' \
-  --data-binary @sample_assets/demo_payload.json
-```
+Hosted playground: **not available** — run your own, recipe in
+[docs/playground.md](docs/playground.md).
 
-Or run it bare-metal (Python 3.11–3.13; on 3.13+ `audioop-lts` installs automatically; Python 3.14 is not yet supported because `kokoro-onnx` pins `<3.14`):
+### Bare-metal (no Docker)
+
+Python 3.11–3.13 (3.13+ installs `audioop-lts` automatically; 3.14 is not supported because
+`kokoro-onnx` pins `<3.14`), ffmpeg on PATH:
 
 ```bash
 pip install -r requirements.txt
-export SHINE_DATA_DIR="$PWD/sample_assets"   # writable data dir (default: /app/shine_data)
-python k.py                                  # http://0.0.0.0:5000
+export SHINE_DATA_DIR="$PWD/sample_assets"     # default data dir is /app/shine_data
+python k.py                                    # http://0.0.0.0:5000
 ```
 
-## 🧭 Architecture
+## Examples
+
+12 ready-to-render payloads with rendered clips committed (11 × 10 s + hero 15 s):
+
+| Slug | Look | Render time* | Clip |
+|---|---|---|---|
+| [hero](examples/hero/) | liquid-gradient plate, 15 s | 300.0 s | 1.2 MB |
+| [motivational-quote](examples/motivational-quote/) | volumetric fog | 259.4 s | 461 KB |
+| [product-promo](examples/product-promo/) | glowing orbs | 284.0 s | 526 KB |
+| [news-recap](examples/news-recap/) | digital grid | 224.5 s | 649 KB |
+| [reddit-story](examples/reddit-story/) | atmospheric light rays | 234.1 s | 482 KB |
+| [faceless-explainer](examples/faceless-explainer/) | energy fields | 227.3 s | 804 KB |
+| [real-estate-listing](examples/real-estate-listing/) | organic flowing shapes | 244.6 s | 509 KB |
+| [recipe-card](examples/recipe-card/) | floating particles | 212.1 s | 652 KB |
+| [workout-tip](examples/workout-tip/) | abstract waveforms | 203.0 s | 864 KB |
+| [sale-promo](examples/sale-promo/) | neon marbling | 220.1 s | 1.3 MB |
+| [language-learning](examples/language-learning/) | geometric structures | 215.0 s | 871 KB |
+| [local-business-ad](examples/local-business-ad/) | fluid distortions | 156.2 s | 720 KB |
+
+\* Measured on x86_64 — Intel i5-8265U (8 threads), 15 GB RAM, ffmpeg 7.1.5, engine
+commit `4beca53`; the 10 s examples ran two-at-a-time on that laptop. **Committed
+`output.mp4` files are re-encoded with ffmpeg (crf 30, preset slow) from the engine
+render** to keep the repo small — native sizes are in each `meta.json` and disclosed in
+[examples/README.md](examples/README.md). Voices: Edge-TTS `en-US-AriaNeural`
+(regenerate with `scripts/generate_example_voices.py`).
+
+More looks without scripts: [`examples/presets/`](examples/presets/) +
+[docs/presets.md](docs/presets.md) (5 recipes, e.g. `make demo JSON=examples/presets/look-neon-marble.json`).
+
+## Deploy
+
+| Target | Config | Notes |
+|---|---|---|
+| Docker Compose (this repo) | [`docker-compose.yml`](docker-compose.yml) | recommended; measured |
+| Render / Fly.io / Railway | [`deploy/`](deploy/README.md) | **untested blueprints** — needs ≥2 GB RAM, a volume at `/app/shine_data`, request timeout ≥10 min |
+| Raspberry Pi (64-bit OS) | [deploy/README.md#raspberry-pi](deploy/README.md#raspberry-pi) | arm64 image published; **not yet measured on a physical Pi** — see below |
+
+### Raspberry Pi
+
+```bash
+# Raspberry Pi OS 64-bit (Bookworm) + Docker + compose plugin
+git clone https://github.com/Kenvuk/shine-video-engine.git && cd shine-video-engine
+make demo          # pulls the arm64 image, renders 15 s, stops
+```
+
+- Tested hardware: **none yet on a physical Pi** — the only ARM64 machine measured is a
+  2-vCPU Oracle Ampere A1 cloud VPS (hero clip 221 s wall; earlier 15 s runs 214–287 s).
+  Pi 4/5 numbers are wanted — open an issue with your `/usr/bin/time -v` output.
+- 4 GB RAM recommended (2 GB may OOM on 1080×1920); 64-bit OS required (image is linux/arm64).
+- Renders are **serialized** (single lock, one at a time) and CPU-bound — think "queue
+  a job and walk away". Add a heatsink/fan; sustained 100 % CPU throttles a bare Pi 4.
+- `SHINE_PROC_SCALE=0.3` speeds up the procedural background bake.
+
+## Benchmarks
+
+Hero example (`examples/hero/script.json`, 15 s 1080×1920), measured 2026-12-25:
+
+| Machine | Arch / CPU | Render (wall) | Native size |
+|---|---|---|---|
+| Laptop (this repo's dev box) | x86_64, Intel i5-8265U, 8 threads, 15 GB RAM, ffmpeg 7.1.5 | **300 s** (HTTP, bare-metal) | 13,916,640 B |
+| SHINE VPS (prebuilt `ghcr:edge` image) | aarch64, 2 vCPU Oracle Ampere A1, 12 GB RAM | **221 s** HTTP (engine log 188.7 s, plate 39.1 s) | 13,979,759 B |
+
+Earlier same-repo runs: VPS render 213.6 s (prebuilt) / 287.2 s (first run after build
+path), build 269 s; x86_64 laptop 238 s. **Partial table** — only these two machines
+were available; no Pi/GPU data. Details, commands and peak memory:
+[benchmarks/README.md](benchmarks/README.md) · raw: [benchmarks/results.json](benchmarks/results.json).
+
+## Integrations
+
+curl, Python, CLI, n8n (Google Sheet → video), Make/Zapier webhook recipe, Postman,
+OpenAPI spec: [docs/integrations.md](docs/integrations.md) ·
+[openapi.yaml](docs/openapi.yaml) · [postman_collection.json](docs/postman_collection.json).
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -121,150 +182,28 @@ flowchart LR
 The render queue is a single lock — one render at a time per engine instance, so it
 stays memory-bounded on small machines. `/render_status` reports live percent + ETA.
 
-## 🧪 API playground
+## API
 
-Base URL: `http://localhost:5000`. All bodies are JSON.
-
-<details open>
-<summary><strong>1. Generate a voice-over (TTS)</strong></summary>
+Base URL `http://localhost:5000`. Full table below; machine-readable spec in
+[docs/openapi.yaml](docs/openapi.yaml) (core 8 routes; the rest `# TODO`).
 
 ```bash
-curl -s -X POST http://localhost:5000/generate_voice \
-  -H 'Content-Type: application/json' \
-  -d '{"brand":"shine","text":"Hello from the engine."}'
-```
-
-Requires a configured TTS engine (`FISH_API_KEY` or `GEMINI_API_KEY`, or local Kokoro
-model files). Returns `{"success": true, "audio_path": "..."}`.
-</details>
-
-<details open>
-<summary><strong>2. Create a 9:16 short with captions &amp; motion background</strong></summary>
-
-```bash
+# the whole API you need for a short:
 curl -s -X POST http://localhost:5000/create_video_shorts \
   -H 'Content-Type: application/json' \
-  -d @sample_assets/demo_payload.json
-```
+  --data-binary @examples/hero/script.json
+# -> {"success":true,"video_path":"/app/shine_data/final/shorts_….mp4","video_url":"/serve_video/…","words":27}
 
-Payload (all fields):
-
-```json
-{
-  "brand": "shine",
-  "script": "Your script becomes a finished video. One JSON request.",
-  "voice_path": "/app/shine_data/voice/demo_voice.mp3",
-  "background_mode": "procedural",
-  "procedural_style": "liquid_gradients",
-  "seed": 42,
-  "seconds": 15
-}
-```
-
-- `voice_path` — optional. If omitted (or missing) the engine runs TTS on `script`.
-- `background_mode` — `procedural` (generated), `clips` (use videos in `clips/raw/` — see the bundled `sample_assets/demo_payload_clips.json`), or `auto`.
-- `procedural_style` — one of `liquid_gradients`, `floating_particles`, `volumetric_fog`,
-  `glowing_orbs`, `energy_fields`, `digital_grids`, `neon_marbling`, `generative`, …
-- Returns `{"success": true, "video_path": "...", "video_url": "/serve_video/...", "words": N}`.
-</details>
-
-<details>
-<summary><strong>3. Render a long-form 16:9 video from a script + image list</strong></summary>
-
-```bash
-curl -s -X POST http://localhost:5000/create_longform \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "brand": "shine",
-    "title": "My Long-form",
-    "script_text": "Full narration script here…",
-    "image_urls": ["https://example.com/a.jpg", "https://example.com/b.jpg"]
-  }'
-```
-
-Uses Gemini TTS (`GEMINI_API_KEY` required) and FFmpeg crossfades between images.
-Returns `{"status": "ok", "video_path": "...", "duration": N}`.
-</details>
-
-<details>
-<summary><strong>4. Check progress / fetch the output</strong></summary>
-
-```bash
 curl -s http://localhost:5000/render_status
-curl -s http://localhost:5000/async_status            # list recent jobs
-curl -s http://localhost:5000/async_status/<job_id>
-curl -o out.mp4 http://localhost:5000/serve_video/<filename>
-```
-</details>
-
-## 🍳 Recipes
-
-| I want to… | How |
-|---|---|
-| **Automate a YouTube Shorts pipeline with n8n** | HTTP Request node → `POST /create_video_shorts` (JSON body above); use the returned `video_path`, then upload with the YouTube node. |
-| **Batch-generate clips from a CSV** | Loop rows in n8n / a bash script, call `/create_video_shorts` per row with `"script"` and a unique `"seed"`. Renders are queued behind the lock. |
-| **Add captions to existing footage** | Put your `.mp4` clips in `<data_dir>/clips/raw/`, send `"background_mode":"clips"`; `shorts_v8` cuts them into the vertical canvas with word-timed captions. |
-| **Generate backgrounds only** | `BackgroundEngine(...).render_mp4("text", 10, "bg.mp4")` from `background_engine.py` — 17 styles, deterministic per seed. |
-| **Get a public URL via Cloudflare Tunnel** | Install `cloudflared`, point a tunnel at `http://localhost:5000`, export `PUBLIC_BASE_URL=https://videos.example.com`. |
-
-## 🧯 Troubleshooting
-
-| Symptom | Cause / fix |
-|---|---|
-| `make demo` fails with `port is already allocated` | Host port 5000 is in use. Run with another port: `PORT=5050 make demo` (compose maps `${PORT:-5000}:5000`), then check `docker compose logs engine`. |
-| `render failed: TTS failed` | No voice available. Pass `voice_path` to an audio file, or set `FISH_API_KEY` / `GEMINI_API_KEY`. |
-| `shorts: procedural plate failed` | `ffmpeg` missing, or data dir not writable. Docker installs ffmpeg; bare-metal needs it on `PATH`. |
-| `PermissionError: '/app/shine_data'` | Bare-metal run without `/app`. Export `SHINE_DATA_DIR=$PWD/sample_assets` (and `APATHEIA_DATA_DIR`). |
-| `ModuleNotFoundError: audioop` (Python 3.13+) | `pydub` needs the backport: `pip install audioop-lts`. Docker pins Python 3.11. |
-| Second request returns 429 | Renders are serialized. Poll `/render_status`; if a render died, `POST /api/clear_render_lock`. |
-| Captions render as `.notdef` boxes | `sample_assets/fonts/` wasn't mounted. Keep the volume `./sample_assets:/app/shine_data`. |
-| `Permission denied` deleting `sample_assets/final/` | The container writes outputs as root; clean with `sudo rm -rf sample_assets/final sample_assets/cache` (or `sudo make clean`). |
-| `serve_video` returns 404 | The filename is looked up in the brand's `final/` dir — use the exact basename from `video_path`. |
-
-## ⚙️ Configuration
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `SHINE_DATA_DIR` | `/app/shine_data` | Writable data dir for the `shine` brand (backgrounds, music, fonts, voice, final, clips, cache) |
-| `APATHEIA_DATA_DIR` | `/app/Appatheia_data` | Same, for the `apatheia` brand |
-| `PUBLIC_BASE_URL` | *(empty)* | Prefix for `video_url` links in responses, e.g. `https://videos.example.com` |
-| `FISH_API_KEY` | — | Fish Audio TTS |
-| `FISH_VOICE_ID` | built-in | Fish Audio voice model id |
-| `GEMINI_API_KEY` | — | Gemini TTS fallback (also used by `/create_longform`) |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` / `GOOGLE_DRIVE_FOLDER_ID` | — | Optional Google Drive upload |
-| `SHINE_PROC_SCALE` | `0.4` | Procedural plate render scale (lower = faster, softer) |
-
-No credentials live in the source — everything optional is lazy-loaded and absent keys
-simply disable that path. The test suite enforces this (`tests/test_hygiene.py`).
-
-## 🎨 What's inside
-
-| Path | Role |
-|------|------|
-| `k.py` | The engine: Flask API, brand configs, TTS pipeline, captions, effects, composition, render queue & status |
-| `background_engine.py` | Procedural motion backgrounds (17 styles, deterministic per seed) |
-| `shorts_v8.py` | Short-form 9:16 renderer |
-| `shine/cinematic_engine/` | Effects library, clip composition, CRT/scanline screen shader |
-| `sample_assets/` | Starter kit: 7 backgrounds, 3 music loops, 3 vertical clips + poster frames, 4 fonts, demo voice, 2 payloads — see [CREDITS.md](sample_assets/CREDITS.md) |
-| `scripts/` | `demo.sh` (one-command demo), `make_sample_assets.py` (regenerate the starter kit) |
-| `tests/` | Pytest suite (70 tests) — API, validation, config, background engine, assets/credits, hygiene |
-
-## 🧪 Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest        # or: make test
+curl -O http://localhost:5000/serve_video/shorts_….mp4
 ```
 
-- **API contract** — `/health`, `/ping`, status aliases, dashboards, async jobs, `stop_render`
-- **Validation** — blank TTS text, missing bodies, SSRF-blocked URLs, path traversal
-- **Config & helpers** — brand defaults, env overrides, caching, safe filename/URL
-- **Background engine** — plans, forced-style validation, deterministic frames, PNG output
-- **Hygiene** — no hardcoded credentials anywhere in the source
-
-CI runs it on every push (`.github/workflows/tests.yml`).
-
-## 📡 API overview
+Payload fields (`/create_video_shorts`): `brand` (`shine` default | `soulaware`),
+`script` (required; alias `text`), `voice_path` (optional audio — container data path or
+relative path; otherwise TTS runs), `background_mode` (`procedural` | `clips` | `auto`),
+`procedural_style` (17 styles), `pack` (effects pack, default `cinematic`), `clips_dir`,
+`seed` (0 = fresh look), `seconds` (length). **Captions are a fixed brand style — there
+is no caption-preset payload field** (see [docs/presets.md](docs/presets.md)).
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -272,9 +211,9 @@ CI runs it on every push (`.github/workflows/tests.yml`).
 | `GET` | `/ping` | Liveness probe |
 | `POST` | `/generate_voice` | Text → TTS audio |
 | `POST` | `/tts` | Alternate TTS entry point |
-| `POST` | `/create_video` (alias `/create_video_ultra_premium`) | Full branded render (JSON selects text/images/style) |
+| `POST` | `/create_video` (alias `/create_video_ultra_premium`) | Same shorts renderer; requires explicit `brand` |
 | `POST` | `/create_video_shorts` | 9:16 short with captions + motion background |
-| `POST` | `/create_longform` | 16:9 long-form from script + image URLs |
+| `POST` | `/create_longform` | 16:9 long-form from script + image URLs (needs `GEMINI_API_KEY`) |
 | `POST` | `/create_longform_premium_v2` | Long-form with the extended pipeline |
 | `GET` | `/render_status`, `/status`, `/video_status` | Live render progress |
 | `GET` | `/async_status/<job_id>`, `/async_status` | Job result / recent jobs |
@@ -286,30 +225,110 @@ CI runs it on every push (`.github/workflows/tests.yml`).
 | `GET` | `/serve_video/<filename>` | Serve a rendered file |
 | `GET` | `/public_video/<filename>` | Serve a public file |
 | `GET` | `/status_dashboard?brand=shine\|apatheia` | Built-in HTML progress dashboard |
-| `GET` | `/ui` | Web UI for job monitoring and MP4 preview |
+| `GET` | `/ui` | Web UI for job monitoring and MP4 preview (community PR) |
 | `GET` | `/api/status`, `/api/recent_renders`, `/api/logs` | Introspection |
 | `POST` | `/api/clear_render_lock` | Clear a stuck render lock |
 
-## 🧩 Customization
+### Long-form example
 
-- **Brand presets**: edit the `ShineConfig` / `ApatheiaConfig` dataclasses in `k.py`
-  (resolution, fonts, palette, caption styling).
-- **Data layout**: `<data>/backgrounds`, `<data>/music`, `<data>/fonts`, `<data>/voice`,
-  `<data>/final`, `<data>/clips/raw`, `<data>/cache`.
-- **Fonts**: the sample kit bundles Montez (logo), Mileast + Caveat (captions), Fraunces
-  (editorial serif). Fonts are third-party — check each upstream license before
-  redistributing.
-- **Assets & credits**: backgrounds, music, clips and poster frames are procedurally
-  generated (CC0-1.0) by `scripts/make_sample_assets.py`. Full attribution and license
-  table for every file: [sample_assets/CREDITS.md](sample_assets/CREDITS.md).
-  Regenerate with `python scripts/make_sample_assets.py`.
+```bash
+curl -s -X POST http://localhost:5000/create_longform \
+  -H 'Content-Type: application/json' \
+  -d '{"brand":"shine","title":"My Long-form","script_text":"Full narration…","image_urls":["https://example.com/a.jpg"]}'
+```
 
-## 🤝 Contributing
+Uses Gemini TTS (`GEMINI_API_KEY` required) and FFmpeg crossfades.
 
-PRs and issues welcome — see [CONTRIBUTING.md](CONTRIBUTING.md), the issue templates,
-and [ROADMAP.md](ROADMAP.md). Good first issues: more background styles, ARM Docker
-images, API client SDKs, docs examples.
+## Honest limitations
+
+- **CPU-bound, serialized renders.** A 15 s 1080×1920 clip takes ~214–300 s on 2–8
+  threads; no GPU path. Not interactive.
+- **Captions are one fixed style** (Mileast, cream, orange sentence-final word). No
+  caption-preset field yet — [ROADMAP](ROADMAP.md).
+- **Engine default export is `crf 28 ultrafast` (~7 Mbps)** — 14–20 MB per clip. Smaller
+  presets are possible but slower; a `help wanted` issue is open to tune it.
+- **No hosted playground**; deploy blueprints (Render/Fly/Railway) are **untested**;
+  Codespaces works for a trial.
+- **Raspberry Pi not measured** — only an ARM64 cloud VPS was; Pi numbers wanted.
+- **Narrow scope**: JSON → captioned short (plus a basic long-form path). For motion
+  design, use Remotion etc. — see [docs/comparison.md](docs/comparison.md).
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) — next up: caption presets, webhook on render complete,
+plugin effects, prebuilt multi-arch images (done — GHCR), tuning the default encoder
+preset. Non-goals: hosted SaaS, bundled stock media.
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `make demo` fails with `port is already allocated` | Host port 5000 is in use. `PORT=5050 make demo`. |
+| `render failed: TTS failed` | No voice available. Pass `voice_path` to an audio file, or set `FISH_API_KEY` / `GEMINI_API_KEY`. |
+| `shorts: procedural plate failed` | `ffmpeg` missing, or data dir not writable. Docker installs ffmpeg; bare-metal needs it on `PATH`. |
+| `PermissionError: '/app/shine_data'` | Bare-metal run without `/app`. Export `SHINE_DATA_DIR=$PWD/sample_assets`. |
+| `ModuleNotFoundError: audioop` (Python 3.13+) | `pip install audioop-lts` (or use the Docker image, Python 3.11). |
+| Second request returns 429 | Renders are serialized. Poll `/render_status`; if a render died, `POST /api/clear_render_lock`. |
+| Captions render as `.notdef` boxes | `sample_assets/fonts/` wasn't mounted. Keep the volume `./sample_assets:/app/shine_data`. |
+| `Permission denied` deleting `sample_assets/final/` | Container writes as root; `sudo rm -rf sample_assets/final sample_assets/cache`. |
+| `serve_video` returns 404 | Use the exact basename from `video_path`. |
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SHINE_DATA_DIR` | `/app/shine_data` | Writable data dir for the `shine` brand (backgrounds, music, fonts, voice, final, clips, cache) |
+| `APATHEIA_DATA_DIR` | `/app/Appatheia_data` | Same, for the `apatheia` brand |
+| `PUBLIC_BASE_URL` | *(empty)* | Prefix for `video_url` links, e.g. `https://videos.example.com` |
+| `FISH_API_KEY` | — | Fish Audio TTS |
+| `FISH_VOICE_ID` | built-in | Fish Audio voice model id |
+| `GEMINI_API_KEY` | — | Gemini TTS fallback (also used by `/create_longform`) |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` / `GOOGLE_DRIVE_FOLDER_ID` | — | Optional Google Drive upload |
+| `SHINE_PROC_SCALE` | `0.4` | Procedural plate render scale (lower = faster, softer) |
+
+No credentials live in the source — optional paths are lazy-loaded; `tests/test_hygiene.py`
+enforces it.
+
+## What's inside
+
+| Path | Role |
+|------|------|
+| `k.py` | Engine: Flask API, brand configs, TTS pipeline, captions, effects, composition, render queue & status |
+| `background_engine.py` | Procedural motion backgrounds (17 styles, deterministic per seed) |
+| `shorts_v8.py` | Short-form 9:16 renderer |
+| `shine/cinematic_engine/` | Effects library, clip composition, CRT/scanline shader |
+| `examples/` | 12 rendered examples + 5 preset payloads — [gallery](examples/README.md) |
+| `sample_assets/` | Starter kit + example voices — [CREDITS.md](sample_assets/CREDITS.md) |
+| `scripts/` | `demo.sh`, `make_sample_assets.py`, `make_safe_zone.py`, `generate_example_voices.py` |
+| `benchmarks/` | Measured render runs — [README](benchmarks/README.md) |
+| `deploy/` | Untested Render/Fly/Railway blueprints + Pi notes — [README](deploy/README.md) |
+| `docs/` | Integrations, presets, comparison, playground, repo metadata, launch drafts |
+| `tests/` | Pytest suite (78 tests) — API, validation, config, background engine, assets, docs links, hygiene |
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest        # or: make test
+```
+
+API contract · validation (SSRF, traversal) · config/env · background engine · assets &
+credits coverage · README link checks · hygiene (no keys). CI (`.github/workflows/tests.yml`)
+runs `pytest` + a `docker-demo` job (build → health → render → teardown) on every push;
+`publish.yml` builds the multi-arch image and smoke-tests the pulled image.
+
+## Contributing
+
+PRs and issues welcome — [CONTRIBUTING.md](CONTRIBUTING.md) (dev setup, adding an
+example, labels, Conventional Commits), issue templates (bug / feature / new example),
+and [ROADMAP.md](ROADMAP.md).
+
+### Contributors
+
+- [@fauzanakbarwijaya](https://github.com/fauzanakbarwijaya) — `/ui` job-monitor page (PR #6)
+- [@Kenvuk](https://github.com/Kenvuk) — maintainer
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Sample assets: CC0 (fonts under their upstream OFL/own
+licences) — [sample_assets/CREDITS.md](sample_assets/CREDITS.md) · [assets/README.md](assets/README.md).
