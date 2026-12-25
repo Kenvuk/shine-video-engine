@@ -1,0 +1,21 @@
+title: "[Show and tell] "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rendered something with SHINE Video Engine? Show the payload, the command and the clip.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you make?
+      description: The use case, the payload (`script.json`), the command, and a link or preview of the output.
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware / render time
+      description: e.g. "Raspberry Pi 5 8GB — 6m 10s for 15 s clip"
+    validations:
+      required: false
