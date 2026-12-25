@@ -60,3 +60,45 @@ def test_tts_engines_are_lazy(k):
     # Importing the module must not require any TTS model or API key.
     assert isinstance(k.KOKORO_AVAILABLE, bool)
     assert k.RENDER_TIMEOUT >= 600
+
+
+# ── _resolve_data_path: container paths work bare-metal ────────────────────────
+
+def test_resolve_data_path_maps_container_path_to_base_dir(k, tmp_path):
+    from types import SimpleNamespace
+    vdir = tmp_path / "voice"
+    vdir.mkdir()
+    vf = vdir / "v.mp3"
+    vf.write_bytes(b"x" * 5000)
+    cfg = SimpleNamespace(base_dir=str(tmp_path))
+    assert k._resolve_data_path("/app/shine_data/voice/v.mp3", cfg) == str(vf)
+
+
+def test_resolve_data_path_maps_apatheia_prefix(k, tmp_path):
+    from types import SimpleNamespace
+    vdir = tmp_path / "voice"
+    vdir.mkdir()
+    vf = vdir / "v.mp3"
+    vf.write_bytes(b"x")
+    cfg = SimpleNamespace(base_dir=str(tmp_path))
+    assert k._resolve_data_path("/app/Appatheia_data/voice/v.mp3", cfg) == str(vf)
+
+
+def test_resolve_data_path_relative_under_base_dir(k, tmp_path):
+    from types import SimpleNamespace
+    vdir = tmp_path / "voice"
+    vdir.mkdir()
+    vf = vdir / "v.mp3"
+    vf.write_bytes(b"x")
+    cfg = SimpleNamespace(base_dir=str(tmp_path))
+    assert k._resolve_data_path("voice/v.mp3", cfg) == str(vf)
+
+
+def test_resolve_data_path_passthrough_when_existing_or_missing(k, tmp_path):
+    from types import SimpleNamespace
+    vf = tmp_path / "keep.mp3"
+    vf.write_bytes(b"x")
+    cfg = SimpleNamespace(base_dir=str(tmp_path))
+    assert k._resolve_data_path(str(vf), cfg) == str(vf)          # exists → unchanged
+    assert k._resolve_data_path("/nope/missing.mp3", cfg) == "/nope/missing.mp3"
+    assert k._resolve_data_path("", cfg) == ""

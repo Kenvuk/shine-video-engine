@@ -6117,6 +6117,32 @@ setInterval(poll,1000);poll();
 # 20. FLASK ROUTES
 # ─────────────────────────────────────────────
 
+def _resolve_data_path(raw_path: str, cfg=None) -> str:
+    """Resolve a payload file path (e.g. ``voice_path``) against the configured data dir.
+
+    Payloads written for the Docker image use container paths such as
+    ``/app/shine_data/voice/demo.mp3``. When the engine runs bare-metal those paths
+    don't exist, so we map them onto ``cfg.base_dir`` (which honours
+    ``SHINE_DATA_DIR`` / ``APATHEIA_DATA_DIR``). An existing path is always returned
+    unchanged; relative paths are tried under ``cfg.base_dir``. If nothing matches
+    the original string is returned so callers keep their existing error behaviour.
+    """
+    p = (raw_path or "").strip()
+    if not p or os.path.exists(p):
+        return p
+    base = getattr(cfg, "base_dir", None) or getattr(config, "base_dir", "/app/shine_data")
+    candidates = []
+    for prefix in ("/app/shine_data/", "/app/Appatheia_data/"):
+        if p.startswith(prefix):
+            candidates.append(os.path.join(base, p[len(prefix):].lstrip("/")))
+    if not os.path.isabs(p):
+        candidates.append(os.path.join(base, p))
+    for cand in candidates:
+        if os.path.exists(cand):
+            return cand
+    return p
+
+
 def _safe_filename(filename: str) -> str:
     """Strip path components to prevent directory traversal."""
     return pathlib.Path(filename.replace("\\", "/")).name
@@ -6393,7 +6419,7 @@ def create_video_shorts_route():
             return jsonify({"success": False, "error": "renderer import failed: %s" % exc}), 500
 
         cfg = get_config(brand)
-        supplied = (body.get("voice_path") or "").strip()
+        supplied = _resolve_data_path(body.get("voice_path") or "", cfg)
         if supplied and os.path.exists(supplied) and os.path.getsize(supplied) > 4096:
             ok, voice_path = True, supplied
             logger.info(f"shorts: reusing workflow voice -> {voice_path}")
