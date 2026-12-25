@@ -7239,7 +7239,6 @@ _UI_HTML = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHINE — Job Monitor & Preview</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#181008;
@@ -7257,16 +7256,16 @@ _UI_HTML = """<!DOCTYPE html>
 body{
   background:radial-gradient(ellipse 80% 70% at 50% 20%,#3a1c0a 0%,#24140a 50%,#181008 100%) fixed;
   background-color:var(--bg);
-  color:var(--cream);font-family:'Montserrat',sans-serif;min-height:100vh;padding:32px 20px 64px;
+  color:var(--cream);font-family:'Montserrat','DejaVu Sans',system-ui,sans-serif;min-height:100vh;padding:32px 20px 64px;
 }
 .container{max-width:960px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--border)}
 .brand{
-  font-family:'Cinzel',serif;font-size:40px;font-weight:900;font-variant:small-caps;letter-spacing:.08em;color:var(--gold);
+  font-family:'Cinzel','DejaVu Serif',serif;font-size:40px;font-weight:900;font-variant:small-caps;letter-spacing:.08em;color:var(--gold);
   text-shadow:0 0 8px rgba(255,200,61,.7),0 0 22px rgba(255,160,40,.55),0 0 45px rgba(255,123,36,.4);
 }
 .brand span{
-  font-family:'Montserrat',sans-serif;font-variant:normal;font-size:12px;font-weight:400;
+  font-family:'Montserrat','DejaVu Sans',system-ui,sans-serif;font-variant:normal;font-size:12px;font-weight:400;
   letter-spacing:.3em;text-transform:uppercase;color:var(--dim);text-shadow:none;margin-left:14px;
 }
 .nav-link{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-align:center;color:var(--fire);background:rgba(255,123,36,.1);text-decoration:none;border:1px solid var(--border);padding:7px 18px;border-radius:20px;transition:.2s}
@@ -7290,7 +7289,7 @@ header{display:flex;align-items:center;justify-content:space-between;flex-wrap:w
 .meta-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:20px}
 .meta-box{background:var(--inset);border:1px solid var(--border);border-radius:4px;padding:16px;text-align:center}
 .meta-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.3em;color:var(--dim);margin-bottom:8px}
-.meta-val{font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);text-shadow:0 0 12px rgba(255,200,61,.5)}
+.meta-val{font-family:'Cinzel','DejaVu Serif',serif;font-size:30px;font-weight:900;color:var(--gold);text-shadow:0 0 12px rgba(255,200,61,.5)}
 .err-box{display:none;margin-top:12px;padding:10px 14px;border-radius:4px;background:rgba(255,85,51,.1);border:1px solid rgba(255,85,51,.4);color:#ff8a70;font-size:12px}
 .renders-list{display:flex;flex-direction:column;gap:12px}
 .render-item{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:14px}
@@ -7411,7 +7410,7 @@ async function pollRenders(){
     const res = await fetch('/api/recent_renders');
     const data = await res.json();
     const key = JSON.stringify(data.files || []);
-    if(key === lastRenders) return; // daftar tidak berubah, video tidak di-reset
+    if(key === lastRenders) return; // list unchanged: skip re-render so videos keep playing
     lastRenders = key;
 
     const el = document.getElementById('rendersList');
@@ -7448,7 +7447,6 @@ setInterval(pollRenders, 10000);
 </script>
 </body>
 </html>"""
-
 
 @app.route("/ui", methods=["GET"])
 def ui_dashboard():
