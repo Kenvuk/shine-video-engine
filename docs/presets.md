@@ -25,11 +25,11 @@ with `make demo JSON=examples/presets/<file>.json` (Docker) — it reuses the bu
 
 | File | Look | background_mode | procedural_style | seed | Notes |
 |---|---|---|---|---|---|
-| [`look-liquid-glass.json`](look-liquid-glass.json) | iridescent glass waves (the README hero look) | procedural | `liquid_gradients` | 42 | default brand palette |
-| [`look-neon-marble.json`](look-neon-marble.json) | high-saturation marbled colour flow | procedural | `neon_marbling` | 7 | styles own their palette |
-| [`look-volumetric-fog.json`](look-volumetric-fog.json) | dark misty light shafts | procedural | `volumetric_fog` | 3 | moodier, lower contrast |
-| [`look-orb-glow.json`](look-orb-glow.json) | glowing bokeh orbs on black | procedural | `glowing_orbs` | 9 | good under bright captions |
-| [`look-clip-montage.json`](look-clip-montage.json) | bundled CC0 clips cut into 2.5 s segments | clips | — | 5 | uses `sample_assets/clips/raw/` |
+| [`look-liquid-glass.json`](../examples/presets/look-liquid-glass.json) | iridescent glass waves (the README hero look) | procedural | `liquid_gradients` | 42 | default brand palette |
+| [`look-neon-marble.json`](../examples/presets/look-neon-marble.json) | high-saturation marbled colour flow | procedural | `neon_marbling` | 7 | styles own their palette |
+| [`look-volumetric-fog.json`](../examples/presets/look-volumetric-fog.json) | dark misty light shafts | procedural | `volumetric_fog` | 3 | moodier, lower contrast |
+| [`look-orb-glow.json`](../examples/presets/look-orb-glow.json) | glowing bokeh orbs on black | procedural | `glowing_orbs` | 9 | good under bright captions |
+| [`look-clip-montage.json`](../examples/presets/look-clip-montage.json) | bundled CC0 clips cut into 2.5 s segments | clips | — | 5 | uses `sample_assets/clips/raw/` |
 
 Full style list (`background_engine.STYLE_NAMES`):
 `liquid_gradients`, `floating_particles`, `geometric_structures`, `volumetric_fog`,
