@@ -4,9 +4,16 @@ All notable changes to SHINE Video Engine. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the GitHub
 releases/tags.
 
-## Unreleased
+## v1.1.0 — 2026-12-26
 
-Packaging, examples and documentation for adoptability (no API changes).
+Docs, examples and packaging release. **One engine change**, listed first because it is
+what makes bare-metal and Docker share a single `script.json`:
+
+### Fixed
+- `k.py`: payload `voice_path` now resolves container paths (`/app/shine_data/…`) and
+  relative paths against the configured data dir (`SHINE_DATA_DIR` / `APATHEIA_DATA_DIR`)
+  when the literal path does not exist (`_resolve_data_path`). Previously the same
+  payload only worked inside the Docker layout. 4 unit tests.
 
 ### Added
 - `examples/` — 12 self-contained example payloads (`script.json`) with rendered
@@ -14,23 +21,23 @@ Packaging, examples and documentation for adoptability (no API changes).
 - `examples/presets/` — 5 look-recipe payloads + `docs/presets.md`; safe-zone reference
   image `assets/safe-zone-reference.png`
 - `make example SLUG=<slug>` and `JSON=` / `PAYLOAD=` payload aliases on `make demo`
-- `scripts/generate_example_voices.py` (Edge-TTS), `scripts/make_safe_zone.py`
+- `scripts/generate_example_voices.py` (Edge-TTS), `scripts/make_safe_zone.py`,
+  `scripts/validate_examples.py`, `scripts/bench_hero.py`
 - `.devcontainer/` (Codespaces), "Try it in 60 seconds" README section
 - `deploy/` — untested Render / Fly.io / Railway blueprints + Raspberry Pi notes
 - `docs/integrations.md`, `docs/openapi.yaml`, `docs/postman_collection.json`
-- `docs/comparison.md` (competitor table + break-even), `benchmarks/`
+- `docs/comparison.md` (competitor table + break-even), `benchmarks/` (measured runs,
+  two machines, partial)
 - `docs/launch/` — launch copy drafts (Show HN, Reddit ×3, Product Hunt, X thread,
-  screen-recording script)
-- `assets/` — hero GIF/poster + social preview image
-- Issue template `new_example.yml`, `CHANGELOG.md`, `docs/repo-metadata.md`
+  screen-recording script); `docs/LAUNCH_READY.md` is now the index/checklist
+- `assets/` — hero GIF/poster + social preview image; `CHANGELOG.md`,
+  `docs/repo-metadata.md`, issue template `new_example.yml`
 
 ### Changed
-- `k.py`: payload `voice_path` now resolves container paths (`/app/shine_data/…`) and
-  relative paths against the configured data dir (`SHINE_DATA_DIR`), so the same payload
-  works in Docker and bare-metal
-- README restructured (hero → quick start → examples → deploy → benchmarks →
-  integrations → architecture → limitations → roadmap → contributing)
-- `CONTRIBUTING.md` — dev setup, examples rules, labels, PR checklist
+- README restructured (hero → quick start → examples → deploy/Pi → benchmarks →
+  integrations → architecture → honest limitations → roadmap → contributing/contributors)
+- `CONTRIBUTING.md` — dev setup, examples rules (≤ 2 MB, disclosure), labels, PR checklist
+- Repo topics: 20 applied (superset of the 10 recommended); release badge → v1.1.0
 
 ## v1.0.1 — 2026-12-23
 
