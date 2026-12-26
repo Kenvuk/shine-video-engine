@@ -1,45 +1,54 @@
-# Repo metadata — apply manually in GitHub settings
+# Repo metadata — what is applied and what remains manual
 
-These are the values chosen for discoverability. Some (topics, description, social
-preview) can only be set in the GitHub web UI (Settings) or via the API with a token
-that has `repo` + `packages` scopes.
+Applied values for discoverability. Topics + description are set via the GitHub API
+(`PUT /repos/Kenvuk/shine-video-engine/topics`, `PATCH /repos/...`); the **social
+preview** can only be uploaded in the web UI.
 
-## About / description
+## About / description (applied)
 
 ```
 Self-hosted JSON-to-video engine: send JSON, get a finished captioned 9:16 MP4 — runs on a Raspberry Pi. Free alternative to paid video APIs.
 ```
 
-## Topics (20 — GitHub's current maximum)
+## Topics — applied: 20 (superset of the 10 recommended)
 
-Requested list (10 core):
+GitHub caps topics at 20. The current list keeps **all 10 recommended topics** and
+fills the remaining 10 slots with the highest-search-volume extras:
 
+Recommended 10 (all present):
 ```
 video-generation  ffmpeg  tts  captions  self-hosted
 raspberry-pi  json-to-video  faceless-video  text-to-video  vertical-video
 ```
 
-Currently applied on the repo (20, from the v1.0.1 release):
-
+Extra 10 (applied):
 ```
-ffmpeg  video-generation  shorts  youtube-shorts  tiktok  programmatic-video
-self-hosted  n8n  arm64  raspberry-pi  docker  flask  python  text-to-video
-video-api  content-automation  reels  openai-whisper  automation  captions
+shorts  youtube-shorts  tiktok  n8n  docker
+flask  python  video-api  openai-whisper  programmatic-video
 ```
 
-To apply the requested 10 instead, replace the topic list in
-**Settings → Topics** (or `PUT /repos/Kenvuk/shine-video-engine/topics`).
+Full applied list (20):
+```
+captions  docker  faceless-video  ffmpeg  flask  json-to-video  n8n
+openai-whisper  programmatic-video  python  raspberry-pi  self-hosted  shorts
+text-to-video  tiktok  tts  vertical-video  video-api  video-generation
+youtube-shorts
+```
 
-## Social preview
+Dropped to fit the 20-topic cap when the recommended list was folded in: `arm64`,
+`reels`, `content-automation`, `automation` (covered by raspberry-pi/docker,
+shorts/tiktok/youtube-shorts, programmatic-video/video-api, n8n).
+
+## Social preview — manual (one-time)
 
 Upload **`assets/social-preview.png`** (1280×640) in
 **Settings → General → Social preview**. That is the image shown when the repo link is
-shared on X / Hacker News / Reddit / Slack.
+shared on X / Hacker News / Reddit / Slack. GitHub has no API for it.
 
-(The README above-the-fold banner is `docs/cover.png`; the social preview is a separate
-upload — GitHub has no API for it.)
+(The README above-the-fold banner is `assets/hero.gif`; `docs/cover.png` is the older
+banner kept in the repo.)
 
 ## Labels used by the contribution funnel
 
-`good first issue`, `help wanted`, `example`, `docs`, `bug`, `enhancement` — see
-[CONTRIBUTING.md](../CONTRIBUTING.md#labels).
+Applied: `good first issue`, `help wanted`, `bug`, `enhancement`, `documentation`,
+`example` — see [CONTRIBUTING.md](../CONTRIBUTING.md#labels).
