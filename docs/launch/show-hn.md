@@ -38,7 +38,7 @@ Measured numbers (2-vCPU ARM64 VPS, ffmpeg 7): 213-287 s per 15 s clip; first im
 build 269 s from source, or pull the prebuilt image. Details in benchmarks/.
 
 Demo clip (15 s, with audio):
-https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
+https://github.com/Kenvuk/shine-video-engine/releases/download/v1.1.0/demo.mp4
 Code (MIT): https://github.com/Kenvuk/shine-video-engine
 
 Feedback welcome — especially on setup friction and where the time actually goes.

@@ -36,5 +36,5 @@ and an OpenAPI spec + Postman collection in docs/.
 If you build a workflow, I'd love a screenshot/JSON export to link from docs/integrations.md.
 
 Repo: https://github.com/Kenvuk/shine-video-engine
-Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
+Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.1.0/demo.mp4
 ```

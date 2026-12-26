@@ -35,7 +35,7 @@ Honest limits: renders are CPU-bound — ~4-5 min for a 15 s clip on a 2-vCPU AR
 yet measured by me; no hosted playground.
 
 Demo clip with audio:
-https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
+https://github.com/Kenvuk/shine-video-engine/releases/download/v1.1.0/demo.mp4
 Repo: https://github.com/Kenvuk/shine-video-engine
 
 Feedback welcome — setup friction, Pi reports, n8n recipes.

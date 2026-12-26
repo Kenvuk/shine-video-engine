@@ -36,7 +36,7 @@ If you run it, please post: Pi model, RAM, OS, the `make example SLUG=hero` wall
 and peak memory (`/usr/bin/time -v`). I'll put the numbers in benchmarks/ with credit.
 
 Repo (MIT): https://github.com/Kenvuk/shine-video-engine
-Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.0.1/demo.mp4
+Demo: https://github.com/Kenvuk/shine-video-engine/releases/download/v1.1.0/demo.mp4
 ```
 
 Attach `assets/hero.gif` or `examples/hero/output.mp4`.
