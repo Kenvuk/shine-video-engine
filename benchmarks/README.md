@@ -46,8 +46,11 @@ make up PORT=5050
 /usr/bin/time -v curl -sS -X POST http://127.0.0.1:5050/create_video_shorts \
   -H 'Content-Type: application/json' --data-binary @examples/hero/script.json
 
-# Bare-metal, peak RSS via the direct render path (script lives outside the repo in the
-# maintainer's run; equivalent: call shorts_v8.render_shorts with the hero payload):
+# Bare-metal, direct render path with peak RSS (the script committed in this repo —
+# imports the engine in-process, renders examples/<slug>/script.json to ./bench_out/):
+python scripts/bench_hero.py            # hero example; or: python scripts/bench_hero.py sale-promo
+
+# HTTP path (what a caller waits on):
 SHINE_DATA_DIR=$PWD/sample_assets python k.py &
 /usr/bin/time -v curl -sS -X POST http://127.0.0.1:5000/create_video_shorts \
   -H 'Content-Type: application/json' --data-binary @examples/hero/script.json

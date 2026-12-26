@@ -20,3 +20,4 @@ reels/
 
 # Virtual environment
 .venv/
+bench_out/
