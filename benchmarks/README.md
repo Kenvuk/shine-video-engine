@@ -17,6 +17,7 @@ background bake (cached afterwards in `<data>/cache/`).
 | vps-prebuilt demo (2026-12-23) | same VPS | aarch64 | `PORT=5050 scripts/demo.sh` (pull 676 MB + start + POST + serve) | 15.00 s | 400 s | 213.6 s | — | not sampled | 12,071,317 |
 | vps-buildpath demo (2026-12-23) | same VPS | aarch64 | `BUILD=1 scripts/demo.sh` (build 269 s + render) | 15.00 s | 337 s | 287.2 s | — | not sampled | 12,071,317 |
 | laptop-examples (2026-12-25) | laptop | x86_64 | 11 × 10 s examples, 2 parallel workers | 10.11 s | — | 156.2–284.0 s | — | not sampled | 2.7–19.8 MB |
+| laptop-examples-sequential (2026-12-25) | laptop | x86_64 | 11 × 10 s examples, one at a time | 10.11 s | — | 114.0–182.0 s | — | not sampled | 2.75–19.9 MB |
 
 Engine commit for the 2026-12-25 runs: `4beca53`. Image for `vps-prebuilt`:
 `ghcr.io/kenvuk/shine-video-engine:edge` (built from `bd7594a`).

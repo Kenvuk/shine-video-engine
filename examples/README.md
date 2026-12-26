@@ -27,22 +27,24 @@ make example SLUG=motivational-quote
 | Slug | Description | Command | Background preset | Duration | Render time* | Committed size |
 |---|---|---|---|---|---|---|
 | [hero](hero/) | README hero — 15 s sample with voice-over, captions and a liquid-gradient plate | `make example SLUG=hero` | `liquid_gradients` | 15.0 s | 300.0 s | 1.2 MB |
-| [motivational-quote](motivational-quote/) | Short spoken quote over volumetric fog | `make example SLUG=motivational-quote` | `volumetric_fog` | 10.1 s | 259.4 s | 461 KB |
-| [product-promo](product-promo/) | Product launch line over glowing orbs | `make example SLUG=product-promo` | `glowing_orbs` | 10.1 s | 284.0 s | 526 KB |
-| [news-recap](news-recap/) | Three-bullet news recap over a digital grid | `make example SLUG=news-recap` | `digital_grids` | 10.1 s | 224.5 s | 649 KB |
-| [reddit-story](reddit-story/) | First-person story hook over atmospheric light rays | `make example SLUG=reddit-story` | `atmospheric_light_rays` | 10.1 s | 234.1 s | 482 KB |
-| [faceless-explainer](faceless-explainer/) | One-concept explainer over an energy-field plate | `make example SLUG=faceless-explainer` | `energy_fields` | 10.1 s | 227.3 s | 804 KB |
-| [real-estate-listing](real-estate-listing/) | Listing highlights over organic flowing shapes | `make example SLUG=real-estate-listing` | `organic_flowing_shapes` | 10.1 s | 244.6 s | 509 KB |
-| [recipe-card](recipe-card/) | Quick recipe voice-over over floating particles | `make example SLUG=recipe-card` | `floating_particles` | 10.1 s | 212.1 s | 652 KB |
-| [workout-tip](workout-tip/) | Fitness tip over an abstract-waveform plate | `make example SLUG=workout-tip` | `abstract_waveforms` | 10.1 s | 203.0 s | 864 KB |
-| [sale-promo](sale-promo/) | Promo-code CTA over neon marbling | `make example SLUG=sale-promo` | `neon_marbling` | 10.1 s | 220.1 s | 1.3 MB |
-| [language-learning](language-learning/) | Vocabulary word + pronunciation over geometric structures | `make example SLUG=language-learning` | `geometric_structures` | 10.1 s | 215.0 s | 871 KB |
-| [local-business-ad](local-business-ad/) | Neighbourhood bakery line over fluid distortions | `make example SLUG=local-business-ad` | `fluid_distortions` | 10.1 s | 156.2 s | 720 KB |
+| [motivational-quote](motivational-quote/) | Short spoken quote over volumetric fog | `make example SLUG=motivational-quote` | `volumetric_fog` | 10.1 s | 172.4 s | 461 KB |
+| [product-promo](product-promo/) | Product launch line over glowing orbs | `make example SLUG=product-promo` | `glowing_orbs` | 10.1 s | 182.0 s | 526 KB |
+| [news-recap](news-recap/) | Three-bullet news recap over a digital grid | `make example SLUG=news-recap` | `digital_grids` | 10.1 s | 138.0 s | 649 KB |
+| [reddit-story](reddit-story/) | First-person story hook over atmospheric light rays | `make example SLUG=reddit-story` | `atmospheric_light_rays` | 10.1 s | 147.6 s | 482 KB |
+| [faceless-explainer](faceless-explainer/) | One-concept explainer over an energy-field plate | `make example SLUG=faceless-explainer` | `energy_fields` | 10.1 s | 135.0 s | 804 KB |
+| [real-estate-listing](real-estate-listing/) | Listing highlights over organic flowing shapes | `make example SLUG=real-estate-listing` | `organic_flowing_shapes` | 10.1 s | 132.3 s | 509 KB |
+| [recipe-card](recipe-card/) | Quick recipe voice-over over floating particles | `make example SLUG=recipe-card` | `floating_particles` | 10.1 s | 125.5 s | 652 KB |
+| [workout-tip](workout-tip/) | Fitness tip over an abstract-waveform plate | `make example SLUG=workout-tip` | `abstract_waveforms` | 10.1 s | 122.6 s | 864 KB |
+| [sale-promo](sale-promo/) | Promo-code CTA over neon marbling | `make example SLUG=sale-promo` | `neon_marbling` | 10.1 s | 131.8 s | 1.3 MB |
+| [language-learning](language-learning/) | Vocabulary word + pronunciation over geometric structures | `make example SLUG=language-learning` | `geometric_structures` | 10.1 s | 131.0 s | 871 KB |
+| [local-business-ad](local-business-ad/) | Neighbourhood bakery line over fluid distortions | `make example SLUG=local-business-ad` | `fluid_distortions` | 10.1 s | 114.0 s | 720 KB |
 
 \* Render times were measured on **x86_64 — Intel Core i5-8265U (8 threads), 15 GB RAM,
-ffmpeg 7.1.5, Python 3.14.9, engine commit `4beca53`**. The 11 ten-second examples were
-rendered **two at a time** on that laptop (so times include contention); `hero` ran
-alone (300 s). Cross-machine numbers and peak memory: [`benchmarks/README.md`](../benchmarks/README.md).
+ffmpeg 7.1.5, Python 3.14.9, engine commit `4beca53`**, each render run **alone**
+(sequentially, uncontended; the earlier two-at-a-time numbers are kept per example as
+`render_time_sec_contended` in `meta.json`). `hero` ran alone (300 s HTTP; 265.9 s
+direct in benchmarks). Cross-machine numbers and peak memory:
+[`benchmarks/README.md`](../benchmarks/README.md).
 
 ## Looks without scripts — `examples/presets/`
 

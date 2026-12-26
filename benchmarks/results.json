@@ -9,7 +9,7 @@
     {
       "id": "laptop-direct-hero",
       "date": "2026-12-25",
-      "hardware": "x86_64 — Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
+      "hardware": "x86_64 \u2014 Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
       "os": "Linux 6.12.115+deb13.1-amd64 (Debian 13)",
       "arch": "x86_64",
       "toolchain": "ffmpeg 7.1.5-0+deb13u1, Python 3.14.9",
@@ -27,7 +27,7 @@
     {
       "id": "laptop-http-hero",
       "date": "2026-12-25",
-      "hardware": "x86_64 — Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
+      "hardware": "x86_64 \u2014 Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
       "os": "Linux 6.12.115+deb13.1-amd64 (Debian 13)",
       "arch": "x86_64",
       "toolchain": "ffmpeg 7.1.5-0+deb13u1, Python 3.14.9",
@@ -45,7 +45,7 @@
     {
       "id": "vps-prebuilt-hero",
       "date": "2026-12-25",
-      "hardware": "aarch64 — Oracle Cloud Ampere A1, 2 vCPU",
+      "hardware": "aarch64 \u2014 Oracle Cloud Ampere A1, 2 vCPU",
       "os": "Ubuntu 24.04 (Docker 29.1.3, Compose v5.1.4)",
       "arch": "aarch64",
       "toolchain": "image ghcr.io/kenvuk/shine-video-engine:edge (python 3.11-slim, ffmpeg from Debian bookworm)",
@@ -63,7 +63,7 @@
     {
       "id": "vps-prebuilt-demo",
       "date": "2026-12-23",
-      "hardware": "aarch64 — Oracle Cloud Ampere A1, 2 vCPU",
+      "hardware": "aarch64 \u2014 Oracle Cloud Ampere A1, 2 vCPU",
       "os": "Ubuntu 24.04",
       "arch": "aarch64",
       "toolchain": "image ghcr.io/kenvuk/shine-video-engine:edge",
@@ -80,7 +80,7 @@
     {
       "id": "vps-buildpath-demo",
       "date": "2026-12-23",
-      "hardware": "aarch64 — Oracle Cloud Ampere A1, 2 vCPU",
+      "hardware": "aarch64 \u2014 Oracle Cloud Ampere A1, 2 vCPU",
       "os": "Ubuntu 24.04",
       "arch": "aarch64",
       "toolchain": "built from source in Docker (python 3.11-slim)",
@@ -98,18 +98,34 @@
     {
       "id": "laptop-examples-batch",
       "date": "2026-12-25",
-      "hardware": "x86_64 — Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
+      "hardware": "x86_64 \u2014 Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
       "os": "Linux 6.12.115+deb13.1-amd64 (Debian 13)",
       "arch": "x86_64",
       "toolchain": "ffmpeg 7.1.5-0+deb13u1, Python 3.14.9",
       "engine_commit": "4beca53",
-      "command": "render_parallel.py  (11 × 10 s examples, 2 concurrent workers)",
+      "command": "render_parallel.py  (11 \u00d7 10 s examples, 2 concurrent workers)",
       "duration_sec": 10.1,
       "wall_time_sec": null,
-      "render_time_sec": "156.2–284.0",
+      "render_time_sec": "156.2\u2013284.0",
       "peak_rss_mb": null,
       "exit_code": 0,
       "note": "Per-example times in examples/*/meta.json; includes contention from 2 parallel renders."
+    },
+    {
+      "id": "laptop-examples-sequential",
+      "date": "2026-12-25",
+      "hardware": "x86_64 \u2014 Intel Core i5-8265U (4 cores / 8 threads), 15 GB RAM",
+      "os": "Linux 6.12.115+deb13.1-amd64 (Debian 13)",
+      "arch": "x86_64",
+      "toolchain": "ffmpeg 7.1.5-0+deb13u1, Python 3.14.9",
+      "engine_commit": "4beca53",
+      "command": "render sequentially, one example at a time (11 \u00d7 10 s examples)",
+      "duration_sec": 10.1,
+      "wall_time_sec": null,
+      "render_time_sec": "114.0\u2013182.0",
+      "peak_rss_mb": null,
+      "exit_code": 0,
+      "note": "Uncontended re-run; per-example values in examples/*/meta.json (render_time_sec). Earlier contended batch (156.2\u2013284.0 s) kept as render_time_sec_contended."
     }
   ]
 }

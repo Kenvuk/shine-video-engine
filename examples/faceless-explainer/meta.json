@@ -2,7 +2,7 @@
   "slug": "faceless-explainer",
   "title": "Faceless explainer",
   "duration_sec": 10.112,
-  "render_time_sec": 227.3,
+  "render_time_sec": 135.0,
   "render_bytes_native": 9403934,
   "committed_bytes": 823359,
   "reencode_time_sec": 6.9,
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "energy_fields"
+  "background_preset": "energy_fields",
+  "render_time_sec_contended": 227.3,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

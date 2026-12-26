@@ -2,7 +2,7 @@
   "slug": "reddit-story",
   "title": "Reddit-style story",
   "duration_sec": 10.112,
-  "render_time_sec": 234.1,
+  "render_time_sec": 147.6,
   "render_bytes_native": 4734349,
   "committed_bytes": 493787,
   "reencode_time_sec": 5.8,
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "atmospheric_light_rays"
+  "background_preset": "atmospheric_light_rays",
+  "render_time_sec_contended": 234.1,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

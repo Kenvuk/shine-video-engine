@@ -2,7 +2,7 @@
   "slug": "recipe-card",
   "title": "Recipe card",
   "duration_sec": 10.112,
-  "render_time_sec": 212.1,
+  "render_time_sec": 125.5,
   "render_bytes_native": 6059709,
   "committed_bytes": 667381,
   "reencode_time_sec": 7.1,
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "floating_particles"
+  "background_preset": "floating_particles",
+  "render_time_sec_contended": 212.1,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

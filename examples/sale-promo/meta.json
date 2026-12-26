@@ -2,8 +2,8 @@
   "slug": "sale-promo",
   "title": "Sale promo",
   "duration_sec": 10.112,
-  "render_time_sec": 220.1,
-  "render_bytes_native": 19832758,
+  "render_time_sec": 131.8,
+  "render_bytes_native": 19911999,
   "committed_bytes": 1349415,
   "reencode_time_sec": 9.9,
   "output_note": "Re-encoded with ffmpeg (libx264, crf 30, preset slow, +faststart) from the engine render to keep repo size down. Engine-native file size recorded in render_bytes_native. Visual content identical.",
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "neon_marbling"
+  "background_preset": "neon_marbling",
+  "render_time_sec_contended": 220.1,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

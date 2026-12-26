@@ -2,7 +2,7 @@
   "slug": "local-business-ad",
   "title": "Local business ad",
   "duration_sec": 10.112,
-  "render_time_sec": 156.2,
+  "render_time_sec": 114.0,
   "render_bytes_native": 9001961,
   "committed_bytes": 737606,
   "reencode_time_sec": 7.1,
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "fluid_distortions"
+  "background_preset": "fluid_distortions",
+  "render_time_sec_contended": 156.2,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

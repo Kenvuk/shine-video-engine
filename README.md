@@ -94,20 +94,21 @@ python k.py                                    # http://0.0.0.0:5000
 | Slug | Look | Render time* | Clip |
 |---|---|---|---|
 | [hero](examples/hero/) | liquid-gradient plate, 15 s | 300.0 s | 1.2 MB |
-| [motivational-quote](examples/motivational-quote/) | volumetric fog | 259.4 s | 461 KB |
-| [product-promo](examples/product-promo/) | glowing orbs | 284.0 s | 526 KB |
-| [news-recap](examples/news-recap/) | digital grid | 224.5 s | 649 KB |
-| [reddit-story](examples/reddit-story/) | atmospheric light rays | 234.1 s | 482 KB |
-| [faceless-explainer](examples/faceless-explainer/) | energy fields | 227.3 s | 804 KB |
-| [real-estate-listing](examples/real-estate-listing/) | organic flowing shapes | 244.6 s | 509 KB |
-| [recipe-card](examples/recipe-card/) | floating particles | 212.1 s | 652 KB |
-| [workout-tip](examples/workout-tip/) | abstract waveforms | 203.0 s | 864 KB |
-| [sale-promo](examples/sale-promo/) | neon marbling | 220.1 s | 1.3 MB |
-| [language-learning](examples/language-learning/) | geometric structures | 215.0 s | 871 KB |
-| [local-business-ad](examples/local-business-ad/) | fluid distortions | 156.2 s | 720 KB |
+| [motivational-quote](examples/motivational-quote/) | volumetric fog | 172.4 s | 461 KB |
+| [product-promo](examples/product-promo/) | glowing orbs | 182.0 s | 526 KB |
+| [news-recap](examples/news-recap/) | digital grid | 138.0 s | 649 KB |
+| [reddit-story](examples/reddit-story/) | atmospheric light rays | 147.6 s | 482 KB |
+| [faceless-explainer](examples/faceless-explainer/) | energy fields | 135.0 s | 804 KB |
+| [real-estate-listing](examples/real-estate-listing/) | organic flowing shapes | 132.3 s | 509 KB |
+| [recipe-card](examples/recipe-card/) | floating particles | 125.5 s | 652 KB |
+| [workout-tip](examples/workout-tip/) | abstract waveforms | 122.6 s | 864 KB |
+| [sale-promo](examples/sale-promo/) | neon marbling | 131.8 s | 1.3 MB |
+| [language-learning](examples/language-learning/) | geometric structures | 131.0 s | 871 KB |
+| [local-business-ad](examples/local-business-ad/) | fluid distortions | 114.0 s | 720 KB |
 
 \* Measured on x86_64 — Intel i5-8265U (8 threads), 15 GB RAM, ffmpeg 7.1.5, engine
-commit `4beca53`; the 10 s examples ran two-at-a-time on that laptop. **Committed
+commit `4beca53`, each render run alone (sequential; contended numbers kept in
+`meta.json.render_time_sec_contended`). **Committed
 `output.mp4` files are re-encoded with ffmpeg (crf 30, preset slow) from the engine
 render** to keep the repo small — native sizes are in each `meta.json` and disclosed in
 [examples/README.md](examples/README.md). Voices: Edge-TTS `en-US-AriaNeural`

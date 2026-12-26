@@ -2,8 +2,8 @@
   "slug": "news-recap",
   "title": "News recap",
   "duration_sec": 10.112,
-  "render_time_sec": 224.5,
-  "render_bytes_native": 7087176,
+  "render_time_sec": 138.0,
+  "render_bytes_native": 7192694,
   "committed_bytes": 664511,
   "reencode_time_sec": 6.6,
   "output_note": "Re-encoded with ffmpeg (libx264, crf 30, preset slow, +faststart) from the engine render to keep repo size down. Engine-native file size recorded in render_bytes_native. Visual content identical.",
@@ -11,5 +11,7 @@
   "engine_commit": "4beca53",
   "voice_source": "Edge-TTS en-US-AriaNeural",
   "caption_preset": "default (Mileast)",
-  "background_preset": "digital_grids"
+  "background_preset": "digital_grids",
+  "render_time_sec_contended": 224.5,
+  "render_batch_note": "render_time_sec measured sequentially (uncontended); render_time_sec_contended = older run, 2 renders at once"
 }

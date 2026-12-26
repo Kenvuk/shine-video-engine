@@ -26,7 +26,7 @@ curl -sS -X POST http://127.0.0.1:5000/create_video_shorts \
 
 | | |
 |---|---|
-| Render time (engine, wall) | **227.3 s** |
+| Render time (engine, wall) | **135.0 s** |
 | Engine-native size | 9403934 bytes |
 | Committed `output.mp4` | 823359 bytes (re-encode 6.9 s) |
 | Hardware | x86_64 — Intel Core i5-8265U (8 threads), 15 GB RAM, Linux 6.12, ffmpeg 7.1.5, Python 3.14.9 |
