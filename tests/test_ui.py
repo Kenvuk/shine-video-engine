@@ -14,3 +14,4 @@ def test_status_dashboard_still_works():
     client = k.app.test_client()
     resp = client.get("/status_dashboard")
     assert resp.status_code == 200
+    
